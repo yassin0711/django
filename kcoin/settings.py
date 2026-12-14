@@ -26,9 +26,14 @@ load_dotenv(BASE_DIR / ".env")
 SECRET_KEY = os.getenv('DJ_SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv('DEBUG', 'True').lower() in ('true', '1', 'yes')
 
-ALLOWED_HOSTS = []
+# Comma-separated. Empty is enough for localhost while DEBUG is on.
+ALLOWED_HOSTS = [host.strip() for host in os.getenv('ALLOWED_HOSTS', '').split(',') if host.strip()]
+
+# In demo mode identities are accepted without review and customers can add
+# simulated money to their account. All money in this project is simulated.
+DEMO_MODE = os.getenv('DEMO_MODE', 'True').lower() in ('true', '1', 'yes')
 
 
 # Application definition
@@ -42,6 +47,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'django.contrib.humanize',
+    'import_export',
     
     # Custom Apps
     'core',
@@ -57,6 +63,8 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'core.middleware.private_pages',
+    'core.middleware.refuse_null_characters',
 ]
 
 ROOT_URLCONF = 'kcoin.urls'
@@ -72,6 +80,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'core.context_processors.customer',
             ],
         },
     },
@@ -123,7 +132,7 @@ LOGGING = LOGGING_CONFIG_DICT
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Africa/Tunis'
 
 USE_I18N = True
 
@@ -133,9 +142,15 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/4.2/howto/static-files/
 
 LOGIN_URL = "user_auths:sign-in"
+CSRF_FAILURE_VIEW = "core.views.csrf_failure"
+LOGIN_REDIRECT_URL = "account:dashboard"
 LOGOUT_REDIRECT_URL = "user_auths:sign-in"
 
+# Cookies travel over HTTPS only, except during development.
+SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = not DEBUG
+
 STATIC_URL = '/static/'
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')]
 
 MEDIA_URL = '/media/'
@@ -155,11 +170,53 @@ EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
 EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True').lower() in ('true', '1', 'yes')
 DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER)
 
-JAZZMIN_SETTINGS ={
-    "site_title": "KCoin",
-    "site_header": "KCoin",
-    "site_brand": "Payment Made Easy...",
-    # "site_logo": "path/logo.png",
-    "copyright": "- KCoin Company Ltd",
-    # "order_with_respect_to": ["core", "user_auths", "transactions", "addons", "blog"]
+JAZZMIN_SETTINGS = {
+    "site_title": "Kalesny Pay",
+    "site_header": "Kalesny Pay",
+    "site_brand": "Kalesny Pay",
+    "welcome_sign": "Administration",
+    "copyright": "Kalesny Pay",
+    "site_logo": "kalesny/logo.svg",
+    "login_logo": "kalesny/logo.svg",
+    "site_icon": "kalesny/logo.svg",
+    "site_logo_classes": "",
+    "custom_css": "kalesny/admin.css",
+    "custom_js": "kalesny/admin.js",
+    "use_google_fonts_cdn": False,  # the font is served with the app
+    "changeform_format": "single",
+    "topmenu_links": [{"name": "Back to the app", "url": "account:dashboard"}],
+    "order_with_respect_to": [
+        "user_auths", "account", "account.Account", "account.KYC",
+        "core", "core.Transaction", "core.CreditCard", "core.CardOperation",
+        "core.ContactMessage", "core.Notification", "core.SavedContact", "core.Budget", "auth",
+    ],
+    "icons": {
+        "auth": "fas fa-user-shield",
+        "auth.Group": "fas fa-user-shield",
+        "user_auths.CustomUser": "fas fa-users",
+        "account.Account": "fas fa-wallet",
+        "account.KYC": "fas fa-id-card",
+        "core.Transaction": "fas fa-exchange-alt",
+        "core.CreditCard": "fas fa-credit-card",
+        "core.CardOperation": "fas fa-receipt",
+        "core.ContactMessage": "fas fa-envelope",
+        "core.Notification": "fas fa-bell",
+        "core.SavedContact": "fas fa-address-book",
+        "core.Budget": "fas fa-chart-pie",
+    },
+}
+
+JAZZMIN_UI_TWEAKS = {
+    "sidebar": "sidebar-dark-primary",
+    "navbar": "navbar-white navbar-light",
+    "navbar_fixed": True,
+    "sidebar_fixed": True,
+    "button_classes": {
+        "primary": "btn-primary",
+        "secondary": "btn-outline-secondary",
+        "info": "btn-outline-primary",
+        "warning": "btn-warning",
+        "danger": "btn-outline-danger",
+        "success": "btn-primary",
+    },
 }

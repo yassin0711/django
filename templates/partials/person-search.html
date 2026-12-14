@@ -1,0 +1,40 @@
+{% load kalesny %}{% comment %}First step of a transfer or a request. Needs: question, next (URL name).{% endcomment %}
+<div class="stack">
+  <form class="panel form" method="POST">
+    {% csrf_token %}
+    <div class="field">
+      <label for="account-number">{{ question }}</label>
+      <input id="account-number" name="account_number" value="{{ query }}" autocomplete="off" maxlength="40" required autofocus aria-describedby="account-hint" placeholder="217 0000 000 000">
+      <p class="hint" id="account-hint">Enter their account number. They can copy it from their home page.</p>
+    </div>
+    <div class="actions"><button type="submit" class="btn">{% include "icons/search.svg" %}Find</button></div>
+  </form>
+  {% if query %}
+  {% for found in account_query %}
+  <div class="panel"><div class="person">
+    {% avatar found.user %}
+    <div><b>{{ found.user|display_name }}</b><span class="muted small num">{{ found.account_number|spaced }}</span></div>
+    <a href="{% url "core:new-contact" %}?account={{ found.account_number }}">Save</a>
+    <a class="btn" href="{% url next found.account_number %}">Continue</a>
+  </div></div>
+  {% empty %}
+  <div class="notice notice--warning" role="alert">{% include "icons/exclamation-triangle.svg" %}<span>{% if query == customer.account.account_number or query == customer.account.account_id %}This is your own account. Enter the number of another person.{% else %}No account matches this number. Check it with the person and try again.{% endif %}</span></div>
+  {% endfor %}
+  {% endif %}
+  {% if contacts %}
+  <section class="panel">
+    <div class="panel-head"><h2>My contacts</h2><a href="{% url "core:contacts" %}">Manage</a></div>
+    <div class="people">
+      {% for contact in contacts %}<a href="{% url next contact.account.account_number %}">{% avatar contact.account.user %}<span>{{ contact.title }}</span></a>{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+  {% if recent_people %}
+  <section class="panel">
+    <div class="panel-head"><h2>Recent people</h2></div>
+    <div class="people">
+      {% for person in recent_people %}<a href="{% url next person.account_number %}">{% avatar person.user %}<span>{{ person.user|first_name }}</span></a>{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>

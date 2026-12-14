@@ -1,0 +1,17 @@
+{% load kalesny %}<div class="chart" aria-hidden="true" style="--months:{{ chart.months|length }}">
+  <span class="chart-max num">{{ chart.highest|money }}</span>
+  {% for row in chart.months %}
+  <div class="chart-month{% if forloop.counter <= 2 %} chart-month--start{% elif forloop.revcounter <= 2 %} chart-month--end{% endif %}">
+    <div class="chart-tip num">{{ row.month|date:"F Y" }}<br><b>{{ row.money_in|money }}</b> in<br><b>{{ row.money_out|money }}</b> out</div>
+    <div class="chart-bars"><i style="height:{{ row.money_in_percent|stringformat:".1f" }}%"></i><i style="height:{{ row.money_out_percent|stringformat:".1f" }}%"></i></div>
+    <span>{{ row.month|date:"M" }}</span>
+  </div>
+  {% endfor %}
+</div>
+<details>
+  <summary>Show the figures</summary>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th scope="col">Month</th><th scope="col">In (DT)</th><th scope="col">Out (DT)</th></tr></thead>
+    <tbody>{% for row in chart.months %}<tr><th scope="row">{{ row.month|date:"F Y" }}</th><td class="num">{{ row.money_in|millimes }}</td><td class="num">{{ row.money_out|millimes }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</details>

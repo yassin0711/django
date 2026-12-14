@@ -1,0 +1,6 @@
+<span class="bank-card bank-card--{{ design }}">
+  <span class="bank-card-top"><span class="bank-card-title">{{ title }}</span><span class="bank-card-demo">Demo</span></span>
+  <span class="bank-card-chip">{% include "partials/chip.html" %}</span>
+  <span class="digits num">•••• •••• •••• {{ digits|default:"1956" }}</span>
+  <span class="bank-card-foot"><span class="holder"><small>Card holder</small>{{ holder }}</span><span class="num"><small>Expires</small>08/30</span>{% include "partials/network.html" with type=network %}</span>
+</span>

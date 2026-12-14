@@ -1,141 +1,20 @@
 {% extends "partials/dashboard-base.html" %}
-{% load static %}
-{% load humanize %}
-{% load custom_filters %}
-    {% block content %}
-
-    <!-- Dashboard Section start -->
-    <section class="dashboard-section body-collapse pay step step-2 step-3">
-        <div class="overlay pt-120">
-            <div class="container-fruid">
-                <div class="main-content">
-                    <div class="head-area d-flex align-items-center justify-content-between">
-                        <h4>Settle Payment Request</h4>
-                    </div>
-                    <div class="choose-recipient">
-                        <div class="step-area">
-                            <span class="mdr">Step 3 of 3</span>
-                            <h5>Confirm Your Settlement</h5>
-                        </div>
-                        <div class="user-select">
-                            <div class="single-user">
-                                <div class="left d-flex align-items-center">
-                                    <div class="img-area">
-                                        <img src="{{ account_query.user.kyc.image.url }}" style="width: 90px; height:90px; border-radius:50%; object-fit:cover;" alt="image">
-                                    </div>
-                                    <div class="text-area">
-                                        <p>{{ account_query.user.username }}</p>
-                                        <span class="mdr"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="541c312639353a6761143339353d387a373b39">{{ account_query.user.email }}</a></span><br>
-                                        <span class="mdr">{{account_query.account_number}}</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="payment-details">
-                        <div class="top-area">
-                            <h6>Settlement Details</h6>
-                        </div>
-                        <div class="row">
-                            <div class="col-xl-6">
-                                <ul class="details-list">
-                                    <li>
-                                        <span>Amount Requested:</span>
-                                        <b>{{ transaction.amount }} PHP</b>
-                                    </li>
-                                    <li>
-                                        <span>Recipient's Email:</span>
-                                        <b><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="d3bebca1a1baa0e1e193b4beb2babffdb0bcbe"> {{ transaction.sender.email }} </a></b>
-                                    </li>
-                                    <li>
-                                        <span>Transaction Fee:</span>
-                                        <b>Temporarily Free</b>
-                                    </li>
-                                    <li>
-                                        <span>Purpose of Settlement:</span>
-                                        <b>{{ transaction.payment_description }}</b>
-                                    </li>
-                                    <li>
-                                        <span>Transfer Inititation Time:</span>
-                                        <b> {{transaction.date }} </b>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                    <form action="#">
-                        <div class="checkbox">
-                            <input type="checkbox" id="confirm">
-                            <label for="confirm">I confirm the settlement details above</label>
-                        </div>
-                        <div class="footer-area mt-40">
-                            <a href="{% url "core:transactions" %}">Previous Step</a>
-                            <a href="javascript:void(0)" class="transferMod active" data-bs-toggle="modal" data-bs-target="#transferMod">Settle</a>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </section>
-    <!-- Dashboard Section end -->
-
-    <!-- Transfer Popup start -->
-    <div class="transfer-popup">
-        <div class="container-fruid">
-            <div class="row">
-                <div class="col-lg-6">
-                    <div class="modal fade" id="transferMod" aria-hidden="true">
-                        <div class="modal-dialog modal-dialog-centered">
-                            <ul class="nav nav-tabs d-none" role="tablist">
-                                <li class="nav-item" role="presentation">
-                                    <button class="nav-link active" id="transfer-tab" data-bs-toggle="tab" data-bs-target="#transfer" type="button" role="tab" aria-controls="transfer" aria-selected="true">transfer</button>
-                                </li>
-                                <li class="nav-item" role="presentation">
-                                    <button class="nav-link" id="success-tab" data-bs-toggle="tab" data-bs-target="#success" type="button" role="tab" aria-controls="success" aria-selected="false">Confirm</button>
-                                </li>
-                            </ul>
-                            <div class="tab-content">
-                                <div class="tab-pane fade show active" id="transfer" role="tabpanel" aria-labelledby="transfer-tab">
-                                    <div class="modal-content">
-                                        <div class="modal-header mb-60 justify-content-between">
-                                            <a href="javascript:void(0)">
-                                                <i class="icon-a-left-arrow"></i>
-                                                Back
-                                            </a>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
-                                        </div>
-                                        <div class="main-content">
-                                            <h4>Confirm Transfer!</h4>
-                                            <p>Please enter your Personal Identification Number (PIN) below.</p>
-                                            <form action="{% url "core:settlement-processing" account_query.account_number transaction.transaction_id %}" method="POST">
-                                                {% csrf_token %}
-                                                <div class="userInput">
-                                                    <input minlength="4" maxlength="4" name="pin-number" type="text">
-                                                </div>
-                                                <button type="submit" class="mt-60 confirm">Confirm</button>
-                                            </form>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="tab-pane fade" id="success" role="tabpanel" aria-labelledby="success-tab">
-                                    <div class="modal-content">
-                                        <div class="modal-header">
-                                            <button type="button" class="btn-close d-md-none d-block" data-bs-dismiss="modal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
-                                        </div>
-                                        <div class="main-content text-center pt-120 pb-120">
-                                            <img src="{% static 'assets/images/icon/success.png' %}" alt="icon">
-                                            <h3>Success</h3>
-                                            <p>Request was completed.</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- Transfer Popup end -->
-
-    {% endblock content %}
+{% load kalesny %}
+{% block title %}Pay a request{% endblock %}
+{% block main_class %}main--narrow{% endblock %}
+{% block content %}
+<h1>Pay a request</h1>
+<p class="muted" style="margin:6px 0 20px">{{ account_query.user|display_name }} asked you for this payment.</p>
+<div class="panel stack">
+  <div><p class="muted">You pay</p><p class="headline-amount num">{{ transaction.amount|money }}</p></div>
+  {% include "partials/person.html" with person=account_query %}
+  <dl class="details">
+    <div><dt>For</dt><dd>{{ transaction.payment_description|default:"Not specified" }}</dd></div>
+    <div><dt>Fee</dt><dd>Free</dd></div>
+    <div><dt>Created</dt><dd>{{ transaction.date|date:"j M Y, H:i" }}</dd></div>
+  </dl>
+  {% url "core:settlement-processing" account_query.account_number transaction.transaction_id as action %}
+  {% url "core:transactions" as back_url %}
+  {% include "partials/pin-form.html" with submit="Pay now" back_label="Not now" %}
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "admin/import_export/base.html" %}
+{% load static %}
+{% comment %}The script that guesses the file format needs django.jQuery, which the theme does not load here.{% endcomment %}
+{% block extrahead %}{{ block.super }}
+<script src="{% static "admin/js/vendor/jquery/jquery.min.js" %}"></script>
+<script src="{% static "admin/js/jquery.init.js" %}"></script>
+{% endblock %}

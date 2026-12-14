@@ -1,0 +1,41 @@
+{% extends "partials/dashboard-base.html" %}
+{% load kalesny static %}
+{% block title %}{% if card %}Edit card{% else %}New card{% endif %}{% endblock %}
+{% block content %}
+{% if card %}<a class="back" href="{% url "core:card-details" card.card_id %}">{% include "icons/arrow-left.svg" %}Back to the card</a>{% else %}<a class="back" href="{% url "core:cards" %}">{% include "icons/arrow-left.svg" %}My cards</a>{% endif %}
+<div class="page-head"><div><h1>{% if card %}Edit this card{% else %}Create a card{% endif %}</h1>{% if not card %}<p class="muted">We invent the number, the expiry date and the CVC. Never enter a real card here.</p>{% endif %}</div></div>
+<div class="two two--card">
+  <div aria-hidden="true">
+    <span class="bank-card" id="card-preview" data-title="{{ card.get_card_type_display }}">
+      <span class="bank-card-top"><span class="bank-card-title"></span><span class="bank-card-demo">Demo</span></span>
+      <span class="bank-card-chip">{% include "partials/chip.html" %}</span>
+      <span class="digits num">•••• •••• •••• {% if card %}{{ card.last4 }}{% else %}••••{% endif %}</span>
+      <span class="bank-card-foot"><span class="holder"><small>Card holder</small><span data-holder></span></span><span class="num"><small>Expires</small>{% if card %}{{ card.month|stringformat:"02d" }}/{{ card.year|stringformat:"02d" }}{% else %}••/••{% endif %}</span>{% if card %}{% include "partials/network.html" with type=card.card_type %}{% else %}{% include "partials/network.html" with type="visa" %}{% endif %}</span>
+    </span>
+  </div>
+  <form class="panel form" method="POST" data-card-preview="card-preview">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% if form.card_type %}
+    <fieldset class="field">
+      <legend>Network</legend>
+      <div class="choices choices--networks">
+        {% for value, label in form.fields.card_type.choices %}{% if value %}<label class="choice"><input type="radio" name="card_type" value="{{ value }}" data-label="{{ label }}" required {% if form.card_type.value == value %}checked{% endif %}><span>{% include "partials/network.html" with type=value %}{% if value != "verve" %}{{ label }}{% endif %}</span></label>{% endif %}{% endfor %}
+      </div>
+      {{ form.card_type.errors }}
+    </fieldset>
+    {% endif %}
+    <fieldset class="field">
+      <legend>Design</legend>
+      <div class="choices choices--designs">
+        {% for value, label in form.fields.design.choices %}{% if value %}<label class="choice"><input type="radio" name="design" value="{{ value }}" required {% if form.design.value == value %}checked{% endif %}><span><span class="swatch" style="background-image:url({% static 'kalesny/cards/' %}{{ value }}.svg)"></span>{{ label }}</span></label>{% endif %}{% endfor %}
+      </div>
+      {{ form.design.errors }}
+    </fieldset>
+    {% include "partials/field.html" with field=form.nickname %}
+    {% include "partials/field.html" with field=form.name %}
+    {% include "partials/field.html" with field=form.monthly_limit %}
+    <div class="actions"><button type="submit" class="btn">{% if card %}Save changes{% else %}Create card{% endif %}</button><a class="btn btn--quiet" href="{% if card %}{% url "core:card-details" card.card_id %}{% else %}{% url "core:cards" %}{% endif %}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

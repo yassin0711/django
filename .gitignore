@@ -33,3 +33,4 @@ Thumbs.db
 # Debug and log files
 DEBUG.log
 *.log
+staticfiles/

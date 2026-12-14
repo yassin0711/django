@@ -1,270 +1,80 @@
-{% extends 'partials/dashboard-base.html' %}
-{% load static %}
-{% load humanize %}
-{% block content  %}
-
-    <!-- Dashboard Section start -->
-    <section class="dashboard-section body-collapse">
-        <div class="overlay pt-120">
-            <div class="container-fruid">
-                <div class="row">
-                    <div class="col-xl-11 col-lg-11">
-                        <div class="section-content">
-
-                            <div class="transactions-popup">
-                                <div class="container-fruid">
-                                    <div class="row">
-                                        <div class="col-lg-12">
-                                            <div>
-                                                <div class="modal-dialog modal-dialog-centered">
-                                                    <div class="modal-content">
-                                                        <div class="modal-header justify-content-between">
-                                                            <h5>Credit Card</h5>
-                                                            <a href="{% url 'account:dashboard' %}">
-                                                                <img src="{% static 'assets1/images/bootstrap-icons-1.8.2/arrow-left-circle.svg' %}" alt="Currency Exchange Icon">
-
-                                                            </a>
-                                                        </div>
-                                                        <div class="main-content">
-                                                            <div class="row">
-                                                                <div class="col-sm-5 text-center">
-                                                                    <div class="icon-area p-3">
-                                                                        <div class="col-12">
-                                                                            <div class="card__main">
-                                                                                <div class="{% if card.card_type == 'verve' %}Front_card {% elif card.card_type == 'master' %}masterCard {% elif card.card_type == 'visa' %}visaCard {% endif %}">
-                                                                                    <div class="top_card">
-                                                                                        <span class="visa">{{card.card_type|upper}}</span>
-                                                                                        <div class="logo">
-                                                                                            <img src="https://upload.wikimedia.org/wikipedia/commons/2/23/Verve_Image.png"  class="logo" alt="logo" />
-                                                                                        </div>
-                                                                                    </div>
-                                                                                    <div class="middle_card" style="margin-top: 35px;">
-                                                                                        <span class="chip"></span>
-                                                                                        <div class="card_number">{{card.card_number}}</div>
-                                                                                    </div>
-                                                                                    <div class="bottom_card">
-                                                                                        <div class="card_info">
-                                                                                            <div class="card_holder_name" style="text-align: left;">₱ {{card.amount|intcomma}}</div>
-                                                                                            <div class="card_holder_name">{{card.name}}</div>
-                                                                                        </div>
-                                                                                        <div class="cardf_info">
-                                                                                            <div class="card_dholder_info">
-                                                                                                <span class="expire_month">{{card.month}}/{{card.year}}</span>
-                                                                                            </div>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                                <div class="back_card">
-                                                                                    <div class="top_card">
-                                                                                        <span class="black_strip"></span>
-                                                                                        <div class="cvc_strip">
-                                                                                            <span class="cvc_number">{{card.cvc}}</span>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                    <div class="bottom_card">
-                                                                                        <div class="flex">
-                                                                                            <span class="sticker"></span>
-                                                                                            <div class="logo1">
-                                                                                                <span></span>
-                                                                                                <span></span>
-                                                                                                <span></span>
-                                                                                            </div>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                    
-                                                                </div>
-                                                                <div class="col-sm-7">
-                                                                    <div class="right-area">
-                                                                        <h6>Credit Card Details</h6>
-                                                                        <ul class="payment-details">
-                                                                            <li>
-                                                                                <span>Current Amount</span>
-                                                                                <span>${{card.amount|intcomma}}</span>
-                                                                            </li>
-                                                                            <li>
-                                                                                <span>Name of holder</span>
-                                                                                <span>{{card.name|title}}</span>
-                                                                            </li>
-                                                                            <li>
-                                                                                <span>Card Type</span>
-                                                                                <span>{{card.card_type|upper}}</span>
-                                                                            </li>
-                                                                            <li>
-                                                                                <span>Card Number</span>
-                                                                                <span>{{card.card_number}}</span>
-                                                                            </li>
-                                                                            <li>
-                                                                                <span>Expiry Month & Year</span>
-                                                                                <span>{{card.month}}/{{card.year}}</span>
-                                                                            </li>
-                                                                            <li>
-                                                                                <span>CVV</span>
-                                                                                <span>{{card.cvc}}</span>
-                                                                            </li>
-                                                                            <li>
-                                                                                <div  class="w-100">
-                                                                                    <button type="button" class="reg btn btn-primary w-100 mb-2" data-bs-toggle="modal" data-bs-target="#addcardMod">
-                                                                                        Fund Card
-                                                                                    </button>  
-                                                                                    <button type="button" class="reg btn btn-success w-100 mb-2" data-bs-toggle="modal" data-bs-target="#withdraw_fund">
-                                                                                        Withdraw
-                                                                                    </button>
-                                                                                    <button type="button" class="reg btn btn-danger w-100 mb-2" data-bs-toggle="modal" data-bs-target="#card_removal_confirmation">
-                                                                                        Remove Card
-                                                                                    </button>  
-                                                                                </div>                                                                                                                                                      
-                                                                            </li>
-                                                                        </ul>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                </div>
-            </div>
-        </div>
+{% extends "partials/dashboard-base.html" %}
+{% load kalesny %}
+{% block title %}{{ card.title }} {{ card.last4 }}{% endblock %}
+{% block content %}
+<a class="back" href="{% url "core:cards" %}">{% include "icons/arrow-left.svg" %}My cards</a>
+<div class="page-head"><h1>{{ card.title }} <span class="muted num">{{ card.last4 }}</span></h1>{% if not card.card_status %}<span class="badge badge--bad">Blocked</span>{% elif card.is_expired %}<span class="badge badge--bad">Expired</span>{% else %}<span class="badge badge--good">Active</span>{% endif %}</div>
+<div class="two two--card">
+  <div class="stack">
+    <div class="flip" id="flip"><div class="flip-inner">{% include "partials/bank-card.html" with full=True %}{% include "partials/card-back.html" %}</div></div>
+    <div class="quick-actions">
+      <button type="button" data-flip="flip" aria-pressed="false">{% include "icons/arrow-repeat.svg" %}Turn over</button>
+      <button type="button" data-reveal="flip" aria-pressed="false"><span data-off>{% include "icons/eye.svg" %}</span><span data-on hidden>{% include "icons/eye-slash.svg" %}</span>Number</button>
+      <form method="POST" action="{% url "core:block-card" card.card_id %}">{% csrf_token %}<input type="hidden" name="block" value="{% if card.card_status %}1{% else %}0{% endif %}"><button type="submit">{% if card.card_status %}{% include "icons/lock.svg" %}Block{% else %}{% include "icons/unlock.svg" %}Unblock{% endif %}</button></form>
+      <a href="{% url "core:edit-card" card.card_id %}">{% include "icons/pencil.svg" %}Edit</a>
+    </div>
+    <section class="panel stack">
+      <div><p class="muted">On this card</p><p class="headline-amount num">{{ card.amount|money }}</p></div>
+      <div class="actions">
+        {% if card.card_status and not card.is_expired %}<a class="btn" href="{% url "core:card-pay" card.card_id %}">{% include "icons/shop.svg" %}Try a payment</a>{% endif %}
+        {% if card.card_status %}<button type="button" class="btn btn--quiet" data-dialog="add-money">Add money</button>{% endif %}
+        {% if card.amount > 0 %}<button type="button" class="btn btn--quiet" data-dialog="move-back">Move back</button>{% endif %}
+      </div>
     </section>
-    <!-- Dashboard Section end -->
-
- <!-- Fund Card Popup start -->
- <div class="add-card">
-    <div class="container-fruid">
-        <div class="row">
-            <div class="col-lg-6">
-                <div class="modal fade" id="addcardMod" aria-hidden="true">
-                    <div class="modal-dialog modal-dialog-centered">
-                        <div class="modal-content">
-                            <div class="modal-header justify-content-between">
-                                <h6>Fund Credit Card</h6>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
-                            </div>
-                            <form action="{% url "core:fund-card" card.card_id %}" method="POST">
-                                {% csrf_token %}
-                                <div class="row justify-content-center">
-                                    <div class="col-md-12">
-                                        <div class="single-input">
-                                            <label for="cardNumber">Card Number</label>
-                                            <input type="text" id="cardNumber" value="{{ card.card_number }}">
-                                        </div>
-                                    </div>
-                                    <div class="col-md-12">
-                                        <div class="single-input">
-                                            <label for="cardHolder">Card Holder</label>
-                                            <input type="text" id="cardHolder" value="{{ card.name|title }}">
-                                        </div>
-                                    </div>
-                                    <div class="col-md-12">
-                                        <div class="single-input">
-                                            <label for="month">Paylio Available Balance</label>
-                                            <input type="text" id="month" value="${{ account.account_balance|intcomma }}">
-                                        </div>
-                                    </div>
-                                    <div class="col-md-12">
-                                        <div class="single-input">
-                                            <label for="year">Enter Amount</label>
-                                            <input type="number" name="funding-amount"  id="amount" placeholder="$20">
-                                        </div>
-                                    </div>
-                                    <div class="col-12">
-                                        <div class="btn-border w-100">
-                                            <button type="submit" class="cmn-btn w-100">Confirm Transaction</button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    <section class="panel stack stack--tight">
+      <h2>Spent this month</h2>
+      {% if card.monthly_limit %}
+      <p class="num"><b>{{ spent|money }}</b> <span class="muted">of {{ card.monthly_limit|money }}</span></p>
+      <div class="meter{% if spent_percent >= 100 %} meter--full{% endif %}" role="img" aria-label="{{ spent_percent|floatformat:0 }}% of the monthly limit"><i style="width:{{ spent_percent|stringformat:".1f" }}%"></i></div>
+      {% else %}
+      <p class="num"><b>{{ spent|money }}</b></p>
+      <p class="muted small">No monthly limit. <a href="{% url "core:edit-card" card.card_id %}">Set one</a></p>
+      {% endif %}
+    </section>
+  </div>
+  <div class="stack">
+    <section class="panel">
+      <div class="panel-head"><h2>Operations</h2>{% if operations %}<a href="{% url "core:transactions" %}?show=cards&amp;q={{ card.last4 }}">See all</a>{% endif %}</div>
+      {% if operations %}<ul class="rows">{% for operation in operations %}{% include "partials/operation-row.html" with show_date=True %}{% endfor %}</ul>
+      {% else %}{% include "partials/empty.html" with icon="icons/shop.svg" text="No operation yet. Add money to the card, then try a payment in a fictional shop." %}{% endif %}
+    </section>
+    <div><button type="button" class="btn btn--danger" data-dialog="remove-card">{% include "icons/trash3.svg" %}Remove this card</button></div>
+  </div>
 </div>
-<!-- Add Card Popup End -->
 
- <!-- Withdraw from Card Popup start -->
- <div class="add-card">
-    <div class="container-fruid">
-        <div class="row">
-            <div class="col-lg-6">
-                <div class="modal fade" id="withdraw_fund" aria-hidden="true">
-                    <div class="modal-dialog modal-dialog-centered">
-                        <div class="modal-content">
-                            <div class="modal-header justify-content-between">
-                                <h6>Withdraw from Card</h6>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
-                            </div>
-                            <form action="{% url "core:withdraw-from-card" card.card_id %}" method="POST">
-                                {% csrf_token %}
-                                <div class="row justify-content-center">
-                                    
-                                    <div class="col-md-12">
-                                        <div class="single-input">
-                                            <label for="month">Card's Available Balance</label>
-                                            <input type="text" id="month" value="${{ card.amount|intcomma }}">
-                                        </div>
-                                    </div>
-                                    <div class="col-md-12">
-                                        <div class="single-input">
-                                            <label for="year">Enter Amount</label>
-                                            <input type="number" name="amount" id="amount" placeholder="$20">
-                                        </div>
-                                    </div>
-                                    <div class="col-12">
-                                        <div class="btn-border w-100">
-                                            <button class="cmn-btn w-100">Confirm Transaction</button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+<dialog id="add-money" aria-labelledby="add-title">
+  <div class="dialog-head"><h2 id="add-title">Add money to the card</h2><button type="button" class="icon-btn" data-close aria-label="Close">{% include "icons/x-lg.svg" %}</button></div>
+  <form class="form" method="POST" action="{% url "core:fund-card" card.card_id %}">
+    {% csrf_token %}
+    <div class="field">
+      <label for="fund">Amount</label>
+      <div class="amount"><input id="fund" name="funding-amount" type="number" inputmode="decimal" min="0.001" step="0.001" placeholder="0.000" required aria-describedby="fund-hint fund-after" data-balance="{{ account.account_balance|unlocalized }}" data-output="fund-after"><span>DT</span></div>
+      <p class="hint num" id="fund-hint">Available in your account: {{ account.account_balance|money }}</p>
+      <p class="hint num" id="fund-after" aria-live="polite"></p>
     </div>
-</div>
- <!-- Withdraw from Card Popup End -->
-
-<!-- Confirm Card Removal start -->
-<div class="add-card">
-    <div class="container-fluid">
-        <div class="row">
-            <div class="col-lg-6">
-                <div class="modal fade" id="card_removal_confirmation" aria-hidden="true">
-                    <div class="modal-dialog modal-dialog-centered">
-                        <div class="modal-content">
-                            <div class="modal-header justify-content-between">
-                                <h6>Remove Card</h6>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
-                            </div>
-                            <div class="modal-body text-center">
-                                <p style="font-size: 1rem; font-weight: bold;">
-                                    Are you sure you want to remove this card? <br>This action cannot be undone.
-                                </p>
-                                <div class="alert mt-2" role="alert" style="background-color: #fff3cd; color: #856404; font-size: 0.9rem;">
-                                    Note: Any funds will be transferred to your account.
-                                </div>
-                                <a href="{% url 'core:remove-card' card.card_id %}" class="cmn-btn w-100 mt-1">Confirm Card Removal</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <div class="actions"><button type="submit" class="btn">Add money</button><button type="button" class="btn btn--quiet" data-close>Cancel</button></div>
+  </form>
+</dialog>
+<dialog id="move-back" aria-labelledby="move-title">
+  <div class="dialog-head"><h2 id="move-title">Move money back to my account</h2><button type="button" class="icon-btn" data-close aria-label="Close">{% include "icons/x-lg.svg" %}</button></div>
+  <form class="form" method="POST" action="{% url "core:withdraw-from-card" card.card_id %}">
+    {% csrf_token %}
+    <div class="field">
+      <label for="withdraw">Amount</label>
+      <div class="amount"><input id="withdraw" name="amount" type="number" inputmode="decimal" min="0.001" step="0.001" placeholder="0.000" required aria-describedby="withdraw-hint withdraw-after" data-balance="{{ card.amount|unlocalized }}" data-output="withdraw-after"><span>DT</span></div>
+      <div class="quick"><button type="button" data-amount="{{ card.amount|unlocalized }}">Everything</button></div>
+      <p class="hint num" id="withdraw-hint">Available on the card: {{ card.amount|money }}</p>
+      <p class="hint num" id="withdraw-after" aria-live="polite"></p>
     </div>
-</div>
-<!-- Confirm Card Removal end -->
- {% endblock content %}
+    <div class="actions"><button type="submit" class="btn">Move money</button><button type="button" class="btn btn--quiet" data-close>Cancel</button></div>
+  </form>
+</dialog>
+<dialog id="remove-card" aria-labelledby="remove-title">
+  <div class="dialog-head"><h2 id="remove-title">Remove this card?</h2><button type="button" class="icon-btn" data-close aria-label="Close">{% include "icons/x-lg.svg" %}</button></div>
+  <form class="form" method="POST" action="{% url "core:remove-card" card.card_id %}">
+    {% csrf_token %}
+    <p>{{ card.title }} {{ card.last4 }} will be deleted. This cannot be undone.{% if card.amount > 0 %} Its {{ card.amount|money }} will return to your account.{% endif %} Its operations stay in your activity.</p>
+    <div class="actions"><button type="submit" class="btn btn--danger">Remove card</button><button type="button" class="btn btn--quiet" data-close>Keep it</button></div>
+  </form>
+</dialog>
+{% endblock %}

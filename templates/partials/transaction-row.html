@@ -1,0 +1,24 @@
+{% load kalesny %}{% describe transaction request.user as view %}
+<li class="row">
+  {% if view.is_deposit %}<span class="avatar avatar--icon" aria-hidden="true">{% include "icons/bank.svg" %}</span>{% else %}{% avatar view.other %}{% endif %}
+  <div class="row-main">
+    <p><a href="{% url "core:transaction-detail" transaction.transaction_id %}">{{ view.title }}</a></p>
+    <p class="small muted">{% if view.is_deposit %}Added to your account{% else %}{{ transaction.payment_description|default:view.label|truncatechars:90 }}{% endif %}</p>
+    <p class="small muted">{% if show_date %}{{ transaction.date|date:"j M, H:i" }}{% else %}{{ transaction.date|date:"H:i" }}{% endif %}</p>
+  </div>
+  <div class="row-end">
+    <span class="num row-amount {% if not view.moved %}row-amount--idle{% elif not view.outgoing %}row-amount--in{% endif %}">{% if view.moved %}{% if view.outgoing %}−{% else %}+{% endif %}{% endif %}{{ transaction.amount|money }}</span>
+    <span class="badge badge--{{ view.tone }}">{{ view.status }}</span>
+  </div>
+  {% if view.action or view.refusal %}
+  <div class="row-actions">
+    {% if view.refusal %}
+    <form method="POST" action="{{ view.refusal.url }}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn--small btn--quiet">{{ view.refusal.label }}<span class="sr-only"> {{ transaction.amount|money }}, {{ view.title }}</span></button>
+    </form>
+    {% endif %}
+    {% if view.action %}<a class="btn btn--small" href="{{ view.action.url }}">{{ view.action.label }}<span class="sr-only"> {{ transaction.amount|money }}, {{ view.title }}</span></a>{% endif %}
+  </div>
+  {% endif %}
+</li>

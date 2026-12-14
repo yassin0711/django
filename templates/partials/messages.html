@@ -1,0 +1,20 @@
+{% if messages %}
+<div class="toasts" role="status">
+  {% for message in messages %}{% if message.level_tag == "success" or message.level_tag == "info" %}
+  <div class="notice toast">
+    {% if message.level_tag == "success" %}{% include "icons/check-circle.svg" %}{% else %}{% include "icons/info-circle.svg" %}{% endif %}
+    <span>{{ message }}</span>
+    <button type="button" class="icon-btn" data-dismiss aria-label="Dismiss this message">{% include "icons/x-lg.svg" %}</button>
+  </div>
+  {% endif %}{% endfor %}
+</div>
+{% for message in messages %}{% if message.level_tag == "warning" or message.level_tag == "error" %}
+<div class="notices" role="alert">
+  <div class="notice notice--{{ message.level_tag }}">
+    {% include "icons/exclamation-triangle.svg" %}
+    <span>{{ message }}</span>
+    <button type="button" class="icon-btn" data-dismiss aria-label="Dismiss this message">{% include "icons/x-lg.svg" %}</button>
+  </div>
+</div>
+{% endif %}{% endfor %}
+{% endif %}

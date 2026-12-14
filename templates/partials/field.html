@@ -1,0 +1,8 @@
+<div class="field">
+  <label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <span class="muted">(optional)</span>{% endif %}</label>
+  {% if peek %}<div class="with-button">{{ field }}
+    <button type="button" class="icon-btn" data-peek="{{ field.id_for_label }}" aria-pressed="false" aria-label="Show what I type"><span class="when-off">{% include "icons/eye.svg" %}</span><span class="when-on">{% include "icons/eye-slash.svg" %}</span></button>
+  </div>{% else %}{{ field }}{% endif %}
+  {{ field.errors }}
+  {% if hint or field.help_text %}<p class="hint" id="{{ field.auto_id }}_helptext">{% firstof hint field.help_text %}</p>{% endif %}
+</div>

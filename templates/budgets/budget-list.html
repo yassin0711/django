@@ -1,0 +1,44 @@
+{% extends "partials/dashboard-base.html" %}
+{% load kalesny %}
+{% block title %}Budgets{% endblock %}
+{% block main_class %}main--narrow{% endblock %}
+{% block content %}
+{% url "core:new-budget" as new_url %}
+<div class="page-head"><div><h1>Budgets</h1><p class="muted">Card payments of this month, less refunds. A budget never blocks a payment.</p></div>{% if budgets and can_add %}<a class="btn" href="{{ new_url }}">{% include "icons/plus-lg.svg" %}New budget</a>{% endif %}</div>
+{% if budgets %}
+<div class="stack">
+  <section class="panel tiles" aria-label="Totals">
+    <div class="tile"><span class="muted small">Planned</span><strong class="num">{{ total|money }}</strong></div>
+    <div class="tile"><span class="muted small">Spent</span><strong class="num">{{ spent|money }}</strong></div>
+    <div class="tile"><span class="muted small">{% if over %}Over{% else %}Left{% endif %}</span><strong class="num">{{ left|money }}</strong></div>
+  </section>
+  <section class="panel">
+    <ul class="rows">
+      {% for budget in budgets %}
+      <li class="row">
+        <span class="avatar avatar--icon" aria-hidden="true">{% include budget.category|category_icon %}</span>
+        <div class="row-main">
+          <p><b>{{ budget.get_category_display }}</b></p>
+          <p class="small muted">{{ budget.spent|money }} of {{ budget.amount|money }}</p>
+        </div>
+        <div class="row-tools">
+          <a class="icon-btn" href="{% url "core:edit-budget" budget.pk %}" aria-label="Edit the budget for {{ budget.get_category_display }}">{% include "icons/pencil.svg" %}</a>
+          <button type="button" class="icon-btn icon-btn--danger" data-dialog="delete-{{ budget.pk }}" aria-label="Remove the budget for {{ budget.get_category_display }}">{% include "icons/trash3.svg" %}</button>
+        </div>
+        <div class="row-wide stack stack--tight">
+          <div class="meter{% if budget.left < 0 %} meter--full{% endif %}" role="img" aria-label="{{ budget.percent|floatformat:0 }}% of the budget"><i style="width:{{ budget.percent|stringformat:".1f" }}%"></i></div>
+          <p class="small">{% if budget.left < 0 %}<span class="badge badge--bad">{{ budget.over|money }} over</span>{% else %}{{ budget.left|money }} left{% endif %}</p>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% for budget in budgets %}
+{% url "core:delete-budget" budget.pk as delete_url %}
+{% include "partials/delete-dialog.html" with key=budget.pk question="Remove this budget?" subject=budget.get_category_display text="will have no budget any more. Your payments do not change." url=delete_url action="Remove" %}
+{% endfor %}
+{% else %}
+<section class="panel">{% include "partials/empty.html" with icon="icons/wallet2.svg" text="Plan what you want to spend by card each month, then follow it category by category." url=new_url action="Create my first budget" %}</section>
+{% endif %}
+{% endblock %}

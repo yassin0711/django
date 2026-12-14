@@ -1,618 +1,68 @@
 {% extends "partials/dashboard-base.html" %}
-{% load static %}
-{% load custom_filters %}
-    {% block content %}
-    <head>
-        <style>
-            :root {
-                --bg-color: #432f9f;
-                --text-color: #ffffff;
-                --button-bg-color: #ffffff;
-                --button-hover-bg-color: #f1f1f1;
-                --button-hover-text-color: #565A90;
-                --button-height: 35px;
-                --element-height: 55px;
-                --border-radius: 6px;
-                --button-border-radius: 10px;
-                --transition: all 0.3s ease;
-                --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-                --hover-box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
-            }
-            
-            #id_image,
-            #id_identity_image,
-            #id_signature {
-                background-color: var(--bg-color);
-                border-radius: var(--border-radius);
-                height: var(--element-height);
-                width: 100%;
-                color: var(--text-color);
-                box-shadow: var(--box-shadow);
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 1rem;
-                font-weight: 500;
-            }
-            
-            #id_image::file-selector-button,
-            #id_identity_image::file-selector-button,
-            #id_signature::file-selector-button {
-                border: none;
-                border-radius: var(--button-border-radius);
-                color: var(--bg-color);
-                background-color: var(--button-bg-color);
-                height: var(--button-height);
-                cursor: pointer;
-                transition: var(--transition);
-                padding: 0 1rem;
-                box-shadow: var(--box-shadow);
-            }
-            
-            #id_image::file-selector-button:hover,
-            #id_identity_image::file-selector-button:hover,
-            #id_signature::file-selector-button:hover {
-                background-color: var(--button-hover-bg-color);
-                color: var(--button-hover-text-color);
-                box-shadow: var(--hover-box-shadow);
-            }
-
-            {% comment %} #K {% endcomment %}
-            .responsive-container {
-                position: relative;
-                width: 100%;
-                max-width: 400px;
-                padding-bottom: 50%; /* Aspect ratio: 200px height / 400px width = 0.5 */
-                border-radius: 10px;
-                overflow: hidden;
-                margin-top: 10px;
-            }
-            
-            .responsive-image {
-                position: absolute;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                object-fit: cover;
-            }
-
-            .single-input {
-                display: flex;
-                flex-direction: column;
-            }
-            
-            .single-input label {
-                order: -1; 
-            }
-            .nav-link {
-                font-size: 16px;
-                padding: 5px 8px;
-            }
-        </style>
-    </head>
-
-    <!-- Dashboard Section start -->
-    <section class="dashboard-section body-collapse account">
-        <div class="overlay pt-120">
-            <div class="container-fruid">
-                <div class="main-content">
-                    <div class="row">
-                        <div class="col-xxl-3 col-xl-4 col-md-6">
-                            <div class="owner-details">
-                                <div class="profile-area">
-                                    <div class="profile-img">
-                                        <img style="width: 100px; height:100px; border-radius:50%; object-fit:cover;" src="{{kyc.image.url}}" alt="image">
-                                    </div>
-                                    <div class="name-area">
-                                        <h6>{{kyc.full_name|title}}</h6>
-                                        {% if account.account_status == "inactive" %}
-                                            <p class="active-status text-danger">{{account.account_status|title}}</p>
-                                        {% elif account.account_status == "active" %}
-                                            <p class="active-status">{{account.account_status|title}}</p>
-                                        {% elif account.account_status == "pending" %}
-                                            <p class="active-status text-warning">{{account.account_status|title}}</p>
-                                        {% endif %}
-                                    </div>
-                                </div>
-                                <div class="owner-info">
-                                    <ul>
-                                        <li>
-                                            <p>Account No:</p>
-                                            <span class="mdr">{{account.account_number}}</span>
-                                        </li>
-                                        <li>
-                                            <p>Account ID:</p>
-                                            <span class="mdr">{{account.account_id}}</span>
-                                        </li>
-                                        <li>
-                                            <p>Joined:</p>
-                                            <span class="mdr">{{account.date|date:"M d, Y"}}</span>
-                                        </li>
-                                    </ul>
-                                </div>
-                                <div class="owner-action">
-
-                                    {% if rquest.user.is_authenticated %}
-                                        <a href="{% url "userauths:sign-out" %}">
-                                            <img src="{% static 'assets1/images/icon/logout.png' %}" alt="image">
-                                            Logout
-                                        </a>
-                                        <a href="" class="delete">
-                                            <img src="{% static 'assets1/images/icon/delete-2.png' %}" alt="image">
-                                            Delete Account
-                                        </a>
-                                    {% endif %}
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-xxl-9 col-xl-8">
-                            <div class="tab-main">
-                                <ul class="nav nav-tabs justify-content-center" role="tablist">
-                                    <li class="nav-item" role="presentation">
-                                        <button class="nav-link active" id="account-tab" data-bs-toggle="tab" data-bs-target="#account" type="button" role="tab" aria-controls="account" aria-selected="true">Account</button>
-                                    </li>
-                                    <li class="nav-item" role="presentation">
-                                        <button class="nav-link" id="security-tab" data-bs-toggle="tab" data-bs-target="#security" type="button" role="tab" aria-controls="security" aria-selected="false">Security</button>
-                                    </li>
-                                    <li class="nav-item" role="presentation">
-                                        <button class="nav-link" id="payment-tab" data-bs-toggle="tab" data-bs-target="#payment" type="button" role="tab" aria-controls="payment" aria-selected="false">Payments</button>
-                                    </li>
-                                    <li class="nav-item" role="presentation">
-                                        <button class="nav-link" id="notification-tab" data-bs-toggle="tab" data-bs-target="#notification" type="button" role="tab" aria-controls="notification" aria-selected="false">Notification</button>
-                                    </li>
-                                </ul>
-                                <div class="tab-content mt-40">
-                                    <div class="tab-pane fade show active" id="account" role="tabpanel" aria-labelledby="account-tab">
-                                        <div class="upload-avatar">
-                                            <div class="avatar-left d-flex align-items-center">
-                                                <div class="profile-img">
-                                                    <img style="width: 80px; height:80px; border-radius:50%; object-fit:cover;" src="{{kyc.image.url}}" alt="image">
-                                                </div>
-                                                <div class="instraction">
-                                                    <h6>Your Avatar</h6>
-                                                </div>
-                                            </div>
-                                            {% comment %} <div class="avatar-right">
-                                                <div class="file-upload">
-                                                    <div class="right-area">
-                                                        <label class="file">
-                                                            <input type="file">
-                                                            <span class="file-custom"></span>
-                                                        </label>
-                                                    </div>
-                                                </div>
-                                            </div> {% endcomment %}
-                                        </div>
-                                        <form action="#">
-                                            <div class="row justify-content-center">
-                                                <div class="col-md-6">
-                                                    <div class="single-input">
-                                                        <label for="fName">Full Name</label>
-                                                        <input type="text" id="fName" readonly placeholder="Alfred" value="{{kyc.full_name}}">
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-6">
-                                                    <div class="single-input">
-                                                        <label for="lName">Email</label>
-                                                        <input type="text" id="email" readonly placeholder="Alfred12@gmail.com" value="{{kyc.user.email}}">
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-6">
-                                                    <div class="single-input">
-                                                        <label for="lName">Gender</label>
-                                                        <input type="text" id="gender" readonly placeholder="Male" value="{{kyc.gender|title}}">
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-6">
-                                                    <div class="single-input">
-                                                        <label for="lName">Marital Status</label>
-                                                        <input type="text" id="email" readonly placeholder="Single" value="{{kyc.marital_status|title}}">
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-4">
-                                                    <div class="single-input">
-                                                        <label for="lName">Date of Birth</label>
-                                                        <input type="text" id="email" readonly placeholder="Single" value="{{kyc.date_of_birth|date:"M d, Y"}}">
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-4">
-                                                    <div class="single-input">
-                                                        <label for="lName">Mobile Number</label>
-                                                        <input type="text" id="email" readonly placeholder="Single" value="{{kyc.mobile|title}}">
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-4">
-                                                    {% comment %} <div class="single-input">
-                                                        <label for="lName">Identity Type</label>
-                                                        <input type="text" id="email" readonly placeholder="Single" value="{{kyc.identity_type|title}}">
-                                                    </div> {% endcomment %}
-                                                    <div class="single-input">
-                                                        <label for="lName">Identity Type</label>
-                                                        <input type="text" id="email" readonly placeholder="Single" value="{{ kyc.identity_type|title|replace_underscores }}">
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-4">
-                                                    <div class="single-input">
-                                                        <label for="lName">Country</label>
-                                                        <input type="text" id="email" readonly placeholder="Single" value="{{kyc.country|title}}">
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-4">
-                                                    <div class="single-input">
-                                                        <label for="lName">State</label>
-                                                        <input type="text" id="email" readonly placeholder="Single" value="{{kyc.state|title}}">
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-4">
-                                                    <div class="single-input">
-                                                        <label for="lName">City</label>
-                                                        <input type="text" id="email" readonly placeholder="Single" value="{{kyc.city|title}}">
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-6">
-                                                    <div class="single-input">
-                                                        <label for="fName">{{ kyc.identity_type|title|replace_underscores }}</label>
-                                                        {% if kyc.identity_image  %}
-                                                            <img src="{{kyc.identity_image.url}}" style="width: 400px; height: 200px; border-radius: 10px; object-fit: cover; margin-top:10px;" alt="">
-                                                        {% endif %}
-                                                    </div>
-                                                </div>
-                                                <div class="col-md-6">
-                                                    <div class="single-input">
-                                                        <label for="fName">Signature</label>
-                                                        {% if kyc.signature %}
-                                                            <div class="responsive-container">
-                                                                <img src="{{kyc.signature.url}}" class="responsive-image" alt="">
-                                                            </div>
-                                                        {% endif %}
-                                                    </div>
-                                                </div>
-                                                <br><br>
-                                                <div class="col-md-12 text-center" style="margin-top:20px">
-                                                    <div class="btn-border">
-                                                        <button class="cmn-btn">Edit KYC</button>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </form>
-                                    </div>
-                                    <div class="tab-pane fade" id="security" role="tabpanel" aria-labelledby="security-tab">
-                                        <div class="single-content authentication d-flex align-items-center justify-content-between">
-                                            <div class="left">
-                                                <h5>Two Factor Authentication</h5>
-                                                <p>Two-Factor Authentication (2FA) can be used to help protect your account</p>
-                                            </div>
-                                            <div class="right">
-                                                <button>Enable</button>
-                                            </div>
-                                        </div>
-                                        <div class="change-pass mb-40">
-                                            <div class="row">
-                                                <div class="col-sm-6">
-                                                    <h5>Change Password</h5>
-                                                    <p>You can always change your password for security reasons or reset your password in case you forgot it.</p>
-                                                    <a href="javascript:void(0)">Forgot password?</a>
-                                                </div>
-                                                <div class="col-sm-6">
-                                                    <form action="#">
-                                                        <div class="row justify-content-center">
-                                                            <div class="col-md-12">
-                                                                <div class="single-input">
-                                                                    <label for="current-password">Current password</label>
-                                                                    <input type="text" id="current-password" placeholder="Current password">
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-md-12">
-                                                                <div class="single-input">
-                                                                    <label for="new-password">New password</label>
-                                                                    <input type="text" id="new-password" placeholder="New password">
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-md-12">
-                                                                <div class="single-input">
-                                                                    <label for="confirm-password">Confirm New password</label>
-                                                                    <input type="text" id="confirm-password" placeholder="Confirm New password">
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-md-12">
-                                                                <div class="btn-border w-100">
-                                                                    <button class="cmn-btn w-100">Update password</button>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </form>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="single-content additional-security">
-                                            <h5>Additional security</h5>
-                                            <div class="single-setting">
-                                                <div class="left">
-                                                    <h6>SMS recovery</h6>
-                                                    <p>Number ending with 1234</p>
-                                                </div>
-                                                <div class="right">
-                                                    <button class="active">Disable SMS</button>
-                                                </div>
-                                            </div>
-                                            <div class="single-setting">
-                                                <div class="left">
-                                                    <h6>Autheticator App</h6>
-                                                    <p>Google Authenticator</p>
-                                                </div>
-                                                <div class="right">
-                                                    <button>Configure</button>
-                                                </div>
-                                            </div>
-                                            <div class="single-setting">
-                                                <div class="left">
-                                                    <h6>SSL Certificate</h6>
-                                                    <p>Secure Sockets Layer</p>
-                                                </div>
-                                                <div class="right">
-                                                    <button>Configure</button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="single-content your-devices">
-                                            <div class="head-item d-flex align-items-center justify-content-between">
-                                                <h5>Your devices</h5>
-                                                <a href="javascript:void(0)">Log out on all devices</a>
-                                            </div>
-                                            <div class="single-setting">
-                                                <div class="left">
-                                                    <div class="icon-area">
-                                                        <img src="{% static 'assets1/images/icon/iphone.png' %}" alt="icon">
-                                                    </div>
-                                                    <div class="text-area">
-                                                        <h6>Iphone 13 Pro Max</h6>
-                                                        <p>New York City · June 20 at 14:00</p>
-                                                    </div>
-                                                </div>
-                                                <div class="right">
-                                                    <button>Log out</button>
-                                                </div>
-                                            </div>
-                                            <div class="single-setting">
-                                                <div class="left">
-                                                    <div class="icon-area">
-                                                        <img src="{% static 'assets1/images/icon/ipad.png' %}" alt="icon">
-                                                    </div>
-                                                    <div class="text-area">
-                                                        <h6>iPad Pro</h6>
-                                                        <p>New York City · June 20 at 14:00</p>
-                                                    </div>
-                                                </div>
-                                                <div class="right">
-                                                    <button>Log out</button>
-                                                </div>
-                                            </div>
-                                            <div class="single-setting">
-                                                <div class="left">
-                                                    <div class="icon-area">
-                                                        <img src="{% static 'assets1/images/icon/imac.png' %}" alt="icon">
-                                                    </div>
-                                                    <div class="text-area">
-                                                        <h6>iMac OSX</h6>
-                                                        <p>New York City · June 20 at 14:00</p>
-                                                    </div>
-                                                </div>
-                                                <div class="right">
-                                                    <button>Log out</button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="tab-pane pb-120 fade" id="payment" role="tabpanel" aria-labelledby="payment-tab">
-                                        <div class="card-area">
-                                            <h6>Linked Payment system</h6>
-                                            <div class="card-content d-flex flex-wrap">
-                                                <div class="single-card">
-                                                    <button type="button" class="reg w-100" data-bs-toggle="modal" data-bs-target="#transactionsMod">
-                                                        <img src="{% static 'assets1/images/visa-card.png' %}" alt="image" class="w-100">
-                                                    </button>
-                                                </div>
-                                                <div class="single-card">
-                                                    <button type="button" class="reg w-100" data-bs-toggle="modal" data-bs-target="#transactionsMod">
-                                                        <img src="{% static 'assets1/images/paylio-card.png' %}" alt="image" class="w-100">
-                                                    </button>
-                                                </div>
-                                                <div class="single-card">
-                                                    <button type="button" class="reg w-100" data-bs-toggle="modal" data-bs-target="#transactionsMod">
-                                                        <img src="{% static 'assets1/images/paypal-card.png' %}" alt="image" class="w-100">
-                                                    </button>
-                                                </div>
-                                                <div class="single-card">
-                                                    <button type="button" class="reg w-100" data-bs-toggle="modal" data-bs-target="#transactionsMod">
-                                                        <img src="{% static 'assets1/images/blockchain-card.png' %}" alt="image" class="w-100">
-                                                    </button>
-                                                </div>
-                                                <div class="single-card">
-                                                    <button type="button" class="reg w-100" data-bs-toggle="modal" data-bs-target="#addcardMod">
-                                                        <img src="{% static 'assets1/images/add-new.png' %}" alt="image" class="w-100">
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="tab-pane fade" id="notification" role="tabpanel" aria-labelledby="notification-tab">
-
-                                        <div class="notification-single">
-                                            <h6>Announcements</h6>
-                                            <label class="switch">
-                                                <input type="checkbox" checked>
-                                                <span class="slider round"></span>
-                                            </label>
-                                        </div>
-                                        <div class="notification-single">
-                                            <h6>Send payment</h6>
-                                            <label class="switch">
-                                                <input type="checkbox" checked>
-                                                <span class="slider round"></span>
-                                            </label>
-                                        </div>
-                                        <div class="notification-single">
-                                            <h6>Receive a payment</h6>
-                                            <label class="switch">
-                                                <input type="checkbox" checked>
-                                                <span class="slider round"></span>
-                                            </label>
-                                        </div>
-                                        <div class="notification-single">
-                                            <h6>Request payment</h6>
-                                            <label class="switch">
-                                                <input type="checkbox" checked>
-                                                <span class="slider round"></span>
-                                            </label>
-                                        </div>
-                                        <div class="notification-single">
-                                            <h6>Have a problem with a payment</h6>
-                                            <label class="switch">
-                                                <input type="checkbox">
-                                                <span class="slider round"></span>
-                                            </label>
-                                        </div>
-                                        <div class="notification-single">
-                                            <h6>Special Offers</h6>
-                                            <label class="switch">
-                                                <input type="checkbox" checked>
-                                                <span class="slider round"></span>
-                                            </label>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+{% load kalesny %}
+{% block title %}My account{% endblock %}
+{% block content %}
+<div class="page-head"><h1>My account</h1></div>
+<div class="two">
+  <div class="stack">
+    <section class="panel profile">
+      {% avatar request.user "lg" %}
+      <h2>{{ kyc.full_name }}</h2>
+      <span class="badge badge--{% if account.account_status == "active" %}good{% elif account.account_status == "pending" %}warn{% else %}bad{% endif %}">{{ account.get_account_status_display }}</span>
+      <dl class="details">
+        <div><dt>Account no.</dt><dd class="num">{{ account.account_number|spaced }}</dd></div>
+        <div><dt>Account ID</dt><dd class="num">{{ account.account_id }}</dd></div>
+        <div><dt>Member since</dt><dd>{{ account.date|date:"j M Y" }}</dd></div>
+      </dl>
     </section>
-    <!-- Dashboard Section end -->
+    <nav class="panel phone-only" aria-label="More">
+      <ul class="menu">
+        <li><a href="{% url "core:contacts" %}">{% include "icons/people.svg" %}<span>Contacts</span>{% include "icons/chevron-right.svg" %}</a></li>
+        <li><a href="{% url "core:budgets" %}">{% include "icons/wallet2.svg" %}<span>Budgets</span>{% include "icons/chevron-right.svg" %}</a></li>
+        <li><a href="{% url "core:insights" %}">{% include "icons/graph-up-arrow.svg" %}<span>Statistics</span>{% include "icons/chevron-right.svg" %}</a></li>
+        <li><a href="{% url "core:request-search-users" %}">{% include "icons/arrow-down-left.svg" %}<span>Request money</span>{% include "icons/chevron-right.svg" %}</a></li>
+        <li><a href="{% url "core:support" %}">{% include "icons/envelope-paper.svg" %}<span>My messages</span>{% include "icons/chevron-right.svg" %}</a></li>
+        <li><a href="{% url "core:help" %}">{% include "icons/question-circle.svg" %}<span>Help</span>{% include "icons/chevron-right.svg" %}</a></li>
+        {% if request.user.is_staff %}<li><a href="{% url "admin:index" %}">{% include "icons/gear.svg" %}<span>Administration</span>{% include "icons/chevron-right.svg" %}</a></li>{% endif %}
+        <li><form method="POST" action="{% url "user_auths:sign-out" %}">{% csrf_token %}<button type="submit">{% include "icons/box-arrow-right.svg" %}<span>Sign out</span></button></form></li>
+      </ul>
+    </nav>
+  </div>
 
-    <!-- Add Card Popup start -->
-    <div class="add-card">
-        <div class="container-fruid">
-            <div class="row">
-                <div class="col-lg-6">
-                    <div class="modal fade" id="addcardMod" aria-hidden="true">
-                        <div class="modal-dialog modal-dialog-centered">
-                            <div class="modal-content">
-                                <div class="modal-header justify-content-between">
-                                    <h6>Add Card</h6>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
-                                </div>
-                                <form action="#">
-                                    <div class="row justify-content-center">
-                                        <div class="col-md-12">
-                                            <div class="single-input">
-                                                <label for="cardNumber">Card Number</label>
-                                                <input type="text" id="cardNumber" placeholder="5890 - 6858 - 6332 - 9843">
-                                            </div>
-                                        </div>
-                                        <div class="col-md-12">
-                                            <div class="single-input">
-                                                <label for="cardHolder">Card Holder</label>
-                                                <input type="text" id="cardHolder" placeholder="Alfred Davis">
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="single-input">
-                                                <label for="month">Month</label>
-                                                <input type="text" id="month" placeholder="12">
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="single-input">
-                                                <label for="year">Year</label>
-                                                <input type="text" id="year" placeholder="2025">
-                                            </div>
-                                        </div>
-                                        <div class="col-12">
-                                            <div class="btn-border w-100">
-                                                <button class="cmn-btn w-100">Add Card</button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- Add Card Popup start -->
-
-    <!-- My Card Popup start -->
-    <div class="transactions-popup mycard">
-        <div class="container-fruid">
-            <div class="row">
-                <div class="col-lg-6">
-                    <div class="modal fade" id="transactionsMod" aria-hidden="true">
-                        <div class="modal-dialog modal-dialog-centered">
-                            <div class="modal-content">
-                                <div class="modal-header justify-content-between">
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
-                                </div>
-                                <div class="main-content">
-                                    <div class="row">
-                                        <div class="col-sm-4">
-                                            <h5>My Cards</h5>
-                                            <div class="icon-area">
-                                                <img src="{% static 'assets1/images/popup-card.png' %}" alt="image" class="w-100">
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-8">
-                                            <div class="right-area">
-                                                <div class="top-area d-flex align-items-center justify-content-between">
-                                                    <div class="card-details d-flex align-items-center">
-                                                        <img src="{% static 'assets1/images/icon/mastercard.png' %}" alt="image">
-                                                        <span>5880 **** **** 8854</span>
-                                                    </div>
-                                                    <a href="javascript:void(0)">
-                                                        <i class="icon-h-edit"></i>
-                                                        Edit
-                                                    </a>
-                                                </div>
-                                                <ul class="payment-details">
-                                                    <li>
-                                                        <span>Card Type:</span>
-                                                        <span>Visa</span>
-                                                    </li>
-                                                    <li>
-                                                        <span>Card Holder:</span>
-                                                        <span>Alfred Davis</span>
-                                                    </li>
-                                                    <li>
-                                                        <span>Expires:</span>
-                                                        <span>12/19</span>
-                                                    </li>
-                                                    <li>
-                                                        <span>Card Number:</span>
-                                                        <span>5880 5087 3288 8854</span>
-                                                    </li>
-                                                    <li>
-                                                        <span>Total Balance:</span>
-                                                        <span>80,700.00</span>
-                                                    </li>
-                                                    <li>
-                                                        <span>Total Debt:</span>
-                                                        <span>8,250.00</span>
-                                                    </li>
-                                                </ul>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- My Card Popup start -->
-
-    {% endblock content %}
+  <div class="stack">
+    <section class="panel">
+      <div class="panel-head"><h2>Personal details</h2><a href="{% url "account:kyc-reg" %}">Edit</a></div>
+      <dl class="details">
+        <div><dt>Email</dt><dd>{{ request.user.email }}</dd></div>
+        <div><dt>Mobile</dt><dd class="num">{{ kyc.mobile }}</dd></div>
+        <div><dt>Date of birth</dt><dd>{{ kyc.date_of_birth|date:"j F Y" }}</dd></div>
+        <div><dt>Nationality</dt><dd>{{ kyc.nationality|default:"Not specified" }}</dd></div>
+        <div><dt>Gender</dt><dd>{{ kyc.get_gender_display|default:"Not specified" }}</dd></div>
+        <div><dt>Marital status</dt><dd>{{ kyc.get_marital_status_display|default:"Not specified" }}</dd></div>
+        <div><dt>Address</dt><dd>{{ kyc.city }}, {{ kyc.state }}, {{ kyc.country }}</dd></div>
+      </dl>
+    </section>
+    <section class="panel stack" id="pin">
+      <h2>Transfer PIN</h2>
+      {% if pin_blocked %}<p><span class="badge badge--bad">Blocked</span> {{ max_pin_attempts }} wrong attempts. Ask for a new PIN to unblock it.</p>
+      {% else %}<p class="muted">You enter this 4-digit code to confirm a payment. Forgot it? We can email you a new one, once an hour.</p>{% endif %}
+      <form method="POST" action="{% url "account:new-pin" %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn--quiet">{% include "icons/envelope-paper.svg" %}Email me a new PIN</button>
+      </form>
+    </section>
+    <section class="panel stack">
+      <h2>Password</h2>
+      <p class="muted">Changing it signs you out of every other device.</p>
+      <div><a class="btn btn--quiet" href="{% url "account:password" %}">{% include "icons/shield-lock.svg" %}Change my password</a></div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Identity documents</h2></div>
+      <div class="form-grid">
+        {% if kyc.identity_image %}<figure class="stack stack--tight"><figcaption class="muted small">{{ kyc.get_identity_type_display }}</figcaption><img class="doc-image" src="{{ kyc.identity_image.url }}" alt="Your ID document" loading="lazy"></figure>{% endif %}
+        {% if kyc.signature %}<figure class="stack stack--tight"><figcaption class="muted small">Signature</figcaption><img class="doc-image" src="{{ kyc.signature.url }}" alt="Your signature" loading="lazy"></figure>{% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

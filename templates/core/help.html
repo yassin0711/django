@@ -1,0 +1,32 @@
+{% extends "partials/base.html" %}
+{% block title %}Help and contact{% endblock %}
+{% block content %}
+<section class="section section--white"><div class="wrap">
+  {% include "partials/messages.html" %}
+  <h1 style="margin-bottom:28px">How can we help?</h1>
+  <div class="faq">
+    <details><summary>What do I need to send money?</summary><p>The account number of the person, which they can copy from their home page, and your transfer PIN.</p></details>
+    <details><summary>I forgot my PIN. What should I do?</summary><p>Open your account page and ask for a new one. We email it to you, and the old PIN stops working. You can do this once an hour.</p></details>
+    <details><summary>What happens if I enter a wrong PIN?</summary><p>After 5 wrong attempts in a row the PIN is blocked, and you need to ask for a new one.</p></details>
+    <details><summary>I forgot my password.</summary><p><a href="{% url "user_auths:password-reset" %}">Ask for a link to choose a new one</a>. Your PIN does not change.</p></details>
+    <details><summary>Can I cancel a payment request?</summary><p>Yes, from the Activity page, as long as it has not been paid. A person who receives a request can also decline it.</p></details>
+    <details><summary>Are the cards real?</summary><p>No. Their numbers, dates and CVC codes are fictional, and they only work in the fictional shops of this app.</p></details>
+    <details><summary>Why was my card payment declined?</summary><p>The card is blocked or expired, there is not enough money on it, or the payment goes over its monthly limit. The reason is written on the operation.</p></details>
+    <details><summary>What happens to the money on a card I remove?</summary><p>It returns to your account. The operations of the card stay in your activity.</p></details>
+  </div>
+</div></section>
+<section class="section" id="contact"><div class="wrap">
+  <h2>Write to us</h2>
+  <p class="section-intro muted">We answer by email. Never send your PIN, your password or a real card number.</p>
+  <form class="panel form" method="POST" action="#contact" style="max-width:690px">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="form-grid">
+      {% include "partials/field.html" with field=form.name %}
+      {% include "partials/field.html" with field=form.email %}
+    </div>
+    {% include "partials/field.html" with field=form.message %}
+    <div><button type="submit" class="btn">Send message</button></div>
+  </form>
+</div></section>
+{% endblock %}

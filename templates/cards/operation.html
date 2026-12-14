@@ -1,0 +1,29 @@
+{% extends "partials/dashboard-base.html" %}
+{% load kalesny %}
+{% block title %}Card operation{% endblock %}
+{% block main_class %}main--narrow{% endblock %}
+{% block content %}
+{% describe_operation operation as view %}
+{% if operation.card %}<a class="back" href="{% url "core:card-details" operation.card.card_id %}">{% include "icons/arrow-left.svg" %}{{ operation.card.title }} {{ operation.card.last4 }}</a>{% else %}<a class="back" href="{% url "core:transactions" %}?show=cards">{% include "icons/arrow-left.svg" %}Card activity</a>{% endif %}
+<div class="panel stack">
+  <div class="result" style="padding-block:12px">
+    <span class="arch {% if view.moved %}arch--good{% else %}arch--bad{% endif %}" aria-hidden="true">{% if view.moved %}{% include "icons/check2.svg" %}{% else %}{% include "icons/x-lg.svg" %}{% endif %}</span>
+    <h1>{% if not view.moved %}Payment declined{% elif operation.kind == "payment" %}Payment approved{% elif operation.kind == "refund" %}Payment refunded{% else %}{{ view.label }}{% endif %}</h1>
+    <p class="headline-amount num">{{ operation.amount|money }}</p>
+    {% if operation.decline_reason %}<p>{{ operation.decline_reason }}. No money was taken.</p>{% endif %}
+  </div>
+  <dl class="details">
+    {% if operation.merchant %}<div><dt>Shop</dt><dd>{{ operation.merchant }}</dd></div><div><dt>Category</dt><dd>{{ operation.get_category_display }}</dd></div>{% endif %}
+    <div><dt>Card</dt><dd>{{ operation.card_label }}{% if not operation.card %} (removed){% endif %}</dd></div>
+    <div><dt>Date</dt><dd>{{ operation.date|date:"j F Y, H:i" }}</dd></div>
+    <div><dt>Reference</dt><dd>{{ operation.reference }}</dd></div>
+    {% if operation.refund_of %}<div><dt>Refund of</dt><dd><a href="{% url "core:card-operation" operation.refund_of.reference %}">{{ operation.refund_of.reference }}</a></dd></div>{% endif %}
+    {% if operation.refunded_by %}<div><dt>Refunded</dt><dd><a href="{% url "core:card-operation" operation.refunded_by.reference %}">{{ operation.refunded_by.date|date:"j F Y, H:i" }}</a></dd></div>{% endif %}
+  </dl>
+  <div class="actions">
+    {% if operation.card and operation.kind == "payment" %}<a class="btn" href="{% url "core:card-pay" operation.card.card_id %}">{% if view.moved %}Pay again{% else %}Try again{% endif %}</a>{% endif %}
+    {% if operation.card and operation.kind == "payment" and view.moved and not operation.refunded_by %}<form method="POST" action="{% url "core:refund" operation.reference %}">{% csrf_token %}<button type="submit" class="btn btn--quiet">Simulate a refund</button></form>{% endif %}
+    <button type="button" class="btn btn--quiet" data-print>{% include "icons/printer.svg" %}Print</button>
+  </div>
+</div>
+{% endblock %}

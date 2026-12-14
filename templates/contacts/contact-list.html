@@ -1,0 +1,50 @@
+{% extends "partials/dashboard-base.html" %}
+{% load kalesny %}
+{% block title %}Contacts{% endblock %}
+{% block main_class %}main--narrow{% endblock %}
+{% block content %}
+{% url "core:new-contact" as new_url %}
+<div class="page-head"><h1>Contacts</h1>{% if contacts or query %}<a class="btn" href="{{ new_url }}">{% include "icons/plus-lg.svg" %}New contact</a>{% endif %}</div>
+<div class="stack">
+  {% if contacts or query %}
+  <form class="panel inline-search" method="GET" role="search">
+    <div class="field"><label class="sr-only" for="q">Search my contacts</label><input id="q" type="search" name="q" value="{{ query }}" maxlength="100" placeholder="Name, note or account number"></div>
+    <button type="submit" class="btn btn--quiet">{% include "icons/search.svg" %}Search</button>
+  </form>
+  {% endif %}
+  <section class="panel">
+    {% if contacts %}
+    <ul class="rows">
+      {% for contact in contacts %}
+      <li class="row">
+        {% avatar contact.account.user %}
+        <div class="row-main">
+          <p><b>{{ contact.title }}</b></p>
+          {% if contact.nickname %}<p class="small muted">{{ contact.account.user|display_name }}</p>{% endif %}
+          <p class="small muted num">{{ contact.account.account_number|spaced }}</p>
+          {% if contact.note %}<p class="small muted">{{ contact.note }}</p>{% endif %}
+        </div>
+        <div class="row-tools">
+          <a class="icon-btn" href="{% url "core:edit-contact" contact.pk %}" aria-label="Edit {{ contact.title }}">{% include "icons/pencil.svg" %}</a>
+          <button type="button" class="icon-btn icon-btn--danger" data-dialog="delete-{{ contact.pk }}" aria-label="Remove {{ contact.title }}">{% include "icons/trash3.svg" %}</button>
+        </div>
+        <div class="row-actions">
+          <a class="btn btn--small btn--quiet" href="{% url "core:amount-request" contact.account.account_number %}">Request</a>
+          <a class="btn btn--small" href="{% url "core:amount-transfer" contact.account.account_number %}">Send</a>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% elif query %}
+    {% url "core:contacts" as all_url %}
+    {% include "partials/empty.html" with icon="icons/search.svg" text="No contact matches your search." url=all_url action="Show all my contacts" %}
+    {% else %}
+    {% include "partials/empty.html" with icon="icons/people.svg" text="Save the people you pay often. You will not have to type their account number again." url=new_url action="Add a contact" %}
+    {% endif %}
+  </section>
+</div>
+{% for contact in contacts %}
+{% url "core:delete-contact" contact.pk as delete_url %}
+{% include "partials/delete-dialog.html" with key=contact.pk question="Remove this contact?" subject=contact.title text="leaves your contacts. Your past payments stay in your activity." url=delete_url action="Remove" %}
+{% endfor %}
+{% endblock %}

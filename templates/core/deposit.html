@@ -1,0 +1,18 @@
+{% extends "partials/dashboard-base.html" %}
+{% load kalesny %}
+{% block title %}Add money{% endblock %}
+{% block main_class %}main--narrow{% endblock %}
+{% block content %}
+<a class="back" href="{% url "account:dashboard" %}">{% include "icons/arrow-left.svg" %}Home</a>
+<div class="page-head"><div><h1>Add simulated money</h1><p class="muted">This is play money for trying the app. Nothing is taken from a bank or a card.</p></div></div>
+<form class="panel form" method="POST">
+  {% csrf_token %}
+  <div class="field">
+    <label for="amount">Amount</label>
+    <div class="amount"><input id="amount" name="amount" type="number" inputmode="decimal" min="1" max="{{ maximum|unlocalized }}" step="0.001" placeholder="0.000" value="{{ amount }}" required autofocus aria-describedby="amount-hint"><span>DT</span></div>
+    <div class="quick"><button type="button" data-amount="50">50 DT</button><button type="button" data-amount="200">200 DT</button><button type="button" data-amount="1000">1,000 DT</button></div>
+    <p class="hint num" id="amount-hint">Up to {{ maximum|money }} at a time.</p>
+  </div>
+  <div class="actions"><button type="submit" class="btn">Add money</button><a class="btn btn--quiet" href="{% url "account:dashboard" %}">Cancel</a></div>
+</form>
+{% endblock %}

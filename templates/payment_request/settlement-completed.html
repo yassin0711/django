@@ -1,36 +1,17 @@
-
 {% extends "partials/dashboard-base.html" %}
-{% load static %}
-{% load humanize %}
-{% load custom_filters %}
-    {% block content %}
-
-    <!-- Dashboard Section start -->
-    <section class="dashboard-section body-collapse pay step step-2 step-3 receive-3">
-        <div class="overlay pt-120">
-            <div class="container-fruid">
-                <div class="main-content">
-                    <div class="head-area d-flex align-items-center justify-content-between">
-                        <h4>Settle Payment Request</h4>
-                        <div class="icon-area">
-                            {% comment %} <img src="{% static 'assets1/images/icon/support-icon.png' %}" alt="icon"> {% endcomment %}
-                        </div>
-                    </div>
-                    <div class="request-submitted pb-120 text-center">
-                        <div class="top-area">
-                            <div class="icon-area">
-                                <img src="{% static 'assets1/images/icon/submitted-icon.png' %}" alt="icon">
-                            </div>
-                            <h3>Completed</h3>
-                            <p>Payment request <small><b><u>{{transaction.transaction_id}}</u></b></small> from <b>{{account.user.kyc.full_name}}</b> was settled successfully.</p>
-                            <hr>
-                            <a href=""><small>View Details</small></a> | <a href=""><small>Send another Payment</small></a> | <a href="{% url "account:dashboard" %}"><small>View Dashboard</small></a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-    <!-- Dashboard Section end -->
-
-    {% endblock content %}
+{% load kalesny %}
+{% block title %}Request paid{% endblock %}
+{% block main_class %}main--narrow{% endblock %}
+{% block content %}
+<div class="panel result">
+  <span class="arch arch--good" aria-hidden="true">{% include "icons/check2.svg" %}</span>
+  <h1>Request paid</h1>
+  <p class="headline-amount num">{{ transaction.amount|money }}</p>
+  <p>{{ transaction.sender|display_name }} has received your payment.</p>
+  <p class="small muted">Reference {{ transaction.transaction_id }}</p>
+  <div class="actions center">
+    <a class="btn" href="{% url "account:dashboard" %}">Back to home</a>
+    <a class="btn btn--quiet" href="{% url "core:transaction-detail" transaction.transaction_id %}">See details</a>
+  </div>
+</div>
+{% endblock %}

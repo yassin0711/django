@@ -1,0 +1,17 @@
+{% extends "partials/dashboard-base.html" %}
+{% load kalesny %}
+{% block title %}{% if contact %}Edit contact{% else %}New contact{% endif %}{% endblock %}
+{% block main_class %}main--narrow{% endblock %}
+{% block content %}
+<a class="back" href="{% url "core:contacts" %}">{% include "icons/arrow-left.svg" %}Contacts</a>
+<div class="page-head"><h1>{% if contact %}Edit this contact{% else %}Add a contact{% endif %}</h1></div>
+<div class="panel stack">
+  {% if contact %}{% include "partials/person.html" with person=contact.account %}{% endif %}
+  <form class="form" method="POST">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}{% include "partials/field.html" %}{% endfor %}
+    <div class="actions"><button type="submit" class="btn">{% if contact %}Save changes{% else %}Add contact{% endif %}</button><a class="btn btn--quiet" href="{% url "core:contacts" %}">Cancel</a></div>
+  </form>
+</div>
+{% endblock %}

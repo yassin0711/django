@@ -1,0 +1,70 @@
+{% extends "partials/dashboard-base.html" %}
+{% load kalesny %}
+{% block title %}Statistics{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Statistics</h1></div>
+<nav class="filters" aria-label="Period">
+  {% for period in periods %}<a href="?months={{ period }}" {% if period == months %}aria-current="page"{% endif %}>{{ period }} months</a>{% endfor %}
+</nav>
+<div class="stack">
+  <section class="panel tiles" aria-label="Totals">
+    <div class="tile"><span class="muted small">Money in</span><strong class="num">{{ chart.total_in|money }}</strong></div>
+    <div class="tile"><span class="muted small">Money out</span><strong class="num">{{ chart.total_out|money }}</strong></div>
+    <div class="tile"><span class="muted small">Difference</span><strong class="num">{% if net > 0 %}+{% endif %}{{ net|money }}</strong></div>
+    <div class="tile"><span class="muted small">Account and cards today</span><strong class="num">{{ balance.last.balance|money }}</strong></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Balance, account and cards together</h2></div>
+    {% if balance.has_history %}
+    {{ balance.points|json_script:"balance-points" }}
+    <div class="line-chart" tabindex="0" role="slider" aria-label="Balance day by day. Use the arrow keys." aria-valuemin="0" aria-valuemax="{{ balance.points|length|add:"-1" }}" aria-valuenow="{{ balance.points|length|add:"-1" }}" aria-valuetext="{{ balance.last.day|date:"j M Y" }}: {{ balance.last.balance|money }}" data-points="balance-points" data-width="{{ balance.width }}" data-height="{{ balance.height }}">
+      <span class="chart-max num">{{ balance.highest|money }}</span>
+      <svg viewBox="0 0 {{ balance.width }} {{ balance.height }}" preserveAspectRatio="none" aria-hidden="true">
+        <polygon points="0,{{ balance.height }} {{ balance.path }} {{ balance.width }},{{ balance.height }}"/>
+        <polyline points="{{ balance.path }}"/>
+      </svg>
+      <div class="line-months" aria-hidden="true">{% for point in balance.months %}<span style="left:{{ point.percent|stringformat:".1f" }}%">{% if months < 12 or forloop.counter0|divisibleby:2 %}{{ point.day|date:"M" }}{% endif %}</span>{% endfor %}</div>
+      <div class="line-cursor" hidden><i></i><div class="chart-tip num"><span></span><br><b></b></div></div>
+    </div>
+    <details>
+      <summary>Show the figures</summary>
+      <div class="table-wrap"><table class="table">
+        <thead><tr><th scope="col">Date</th><th scope="col">Balance (DT)</th></tr></thead>
+        <tbody>{% for point in balance.months %}<tr><th scope="row">{{ point.day|date:"j F Y" }}</th><td class="num">{{ point.balance|millimes }}</td></tr>{% endfor %}<tr><th scope="row">Today</th><td class="num">{{ balance.last.balance|millimes }}</td></tr></tbody>
+      </table></div>
+    </details>
+    {% else %}
+    {% include "partials/empty.html" with icon="icons/graph-up-arrow.svg" text="Your balance has not moved in this period. The curve will start with your first payment." %}
+    {% endif %}
+  </section>
+
+  {% if chart.highest %}
+  <section class="panel">
+    <div class="panel-head"><h2>Month by month</h2><div class="legend" aria-hidden="true"><span>Money in</span><span class="out">Money out</span></div></div>
+    <div style="--chart-height:190px">{% include "partials/month-chart.html" %}</div>
+  </section>
+  {% endif %}
+
+  <div class="tiles tiles--wide">
+    <section class="panel">
+      <div class="panel-head"><h2>Card spending by category</h2><a href="{% url "core:budgets" %}">Budgets</a></div>
+      {% if categories %}
+      <ul class="bars">{% for row in categories %}<li><span class="avatar avatar--sm avatar--icon" aria-hidden="true">{% include row.key|category_icon %}</span><span>{{ row.label }}</span><b class="num">{{ row.amount|money }}</b><span class="bar" style="width:{{ row.percent|stringformat:".1f" }}%"></span></li>{% endfor %}</ul>
+      {% else %}
+      {% url "core:cards" as cards_url %}
+      {% include "partials/empty.html" with icon="icons/shop.svg" text="No card payment in this period." url=cards_url action="See my cards" %}
+      {% endif %}
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>People you paid most</h2></div>
+      {% if people %}
+      <ul class="bars">{% for row in people %}<li>{% avatar row.person "sm" %}<span>{{ row.person|display_name }} <span class="muted small">{{ row.count }} payment{{ row.count|pluralize }}</span></span><b class="num">{{ row.amount|money }}</b><span class="bar" style="width:{{ row.percent|stringformat:".1f" }}%"></span></li>{% endfor %}</ul>
+      {% else %}
+      {% url "core:search-account" as send_url %}
+      {% include "partials/empty.html" with icon="icons/people.svg" text="You have not paid anyone in this period." url=send_url action="Send money" %}
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

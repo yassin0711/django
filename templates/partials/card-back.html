@@ -1,0 +1,6 @@
+<span class="bank-card bank-card-back bank-card--{{ card.design }}{% if not card.card_status %} is-blocked{% endif %}" aria-hidden="true">
+  <span class="stripe"></span>
+  <span class="signature"><span>{{ card.name|title }}</span><span class="num"><span class="sr-only">CVC </span>{{ card.cvc }}</span></span>
+  <span class="cvc-label">CVC</span>
+  <span class="legal"><span>Fictional card for demonstration.<br>It cannot pay in any real shop.</span>{% include "partials/network.html" with type=card.card_type %}</span>
+</span>

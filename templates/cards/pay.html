@@ -1,0 +1,24 @@
+{% extends "partials/dashboard-base.html" %}
+{% load kalesny %}
+{% block title %}Try a payment{% endblock %}
+{% block main_class %}main--narrow{% endblock %}
+{% block content %}
+<a class="back" href="{% url "core:card-details" card.card_id %}">{% include "icons/arrow-left.svg" %}{{ card.title }} {{ card.last4 }}</a>
+<div class="page-head"><div><h1>Try a payment</h1><p class="muted">These shops do not exist. The card answers as a real one would: it can accept or refuse.</p></div></div>
+<form class="panel form" method="POST">
+  {% csrf_token %}
+  {% if error %}<p class="errorlist nonfield" role="alert">{{ error }}</p>{% endif %}
+  <fieldset class="field">
+    <legend>Where do you pay?</legend>
+    <div class="choices choices--shops">
+      {% for shop in merchants %}<label class="choice"><input type="radio" name="merchant" value="{{ shop.key }}" required {% if shop.key == chosen %}checked{% endif %}><span><span class="avatar avatar--sm avatar--icon" aria-hidden="true">{% include shop.category|category_icon %}</span><span>{{ shop.name }}<br><span class="muted small">{{ shop.label }}</span></span></span></label>{% endfor %}
+    </div>
+  </fieldset>
+  <div class="field">
+    <label for="amount">Amount</label>
+    <div class="amount"><input id="amount" name="amount" type="number" inputmode="decimal" min="0.001" step="0.001" placeholder="0.000" value="{{ amount }}" required aria-describedby="amount-hint"><span>DT</span></div>
+    <p class="hint num" id="amount-hint">On the card: {{ card.amount|money }}{% if card.monthly_limit %}. Monthly limit: {{ card.monthly_limit|money }}{% endif %}</p>
+  </div>
+  <div class="actions"><button type="submit" class="btn">Pay</button><a class="btn btn--quiet" href="{% url "core:card-details" card.card_id %}">Cancel</a></div>
+</form>
+{% endblock %}

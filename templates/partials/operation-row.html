@@ -1,0 +1,13 @@
+{% load kalesny %}{% describe_operation operation as view %}
+<li class="row">
+  <span class="avatar avatar--icon" aria-hidden="true">{% include view.icon %}</span>
+  <div class="row-main">
+    <p><a href="{% url "core:card-operation" operation.reference %}">{{ view.title }}</a></p>
+    <p class="small muted">{% if operation.decline_reason %}{{ operation.decline_reason }}{% elif operation.kind == "refund" %}Refund, {{ operation.card_label }}{% else %}{{ operation.card_label }}{% endif %}</p>
+    <p class="small muted">{% if show_date %}{{ operation.date|date:"j M, H:i" }}{% else %}{{ operation.date|date:"H:i" }}{% endif %}</p>
+  </div>
+  <div class="row-end">
+    <span class="num row-amount {% if not view.moved %}row-amount--idle row-amount--off{% elif view.internal %}row-amount--idle{% elif not view.outgoing %}row-amount--in{% endif %}">{% if view.moved and not view.internal %}{% if view.outgoing %}−{% else %}+{% endif %}{% endif %}{{ operation.amount|money }}</span>
+    <span class="badge badge--{{ view.tone }}">{{ view.status }}</span>
+  </div>
+</li>

@@ -1,0 +1,15 @@
+{% load kalesny static %}<span class="bank-card bank-card--{{ card.design }}{% if not card.card_status %} is-blocked{% endif %}">
+  <span class="bank-card-top">
+    <span class="bank-card-title">{{ card.title }}</span>
+    <span class="bank-card-demo">Demo</span>
+  </span>
+  <span class="bank-card-chip">{% include "partials/chip.html" %}</span>
+  {% if full %}<span class="digits num"><span data-digits data-full="{{ card.card_number|grouped }}" data-masked="•••• •••• •••• {{ card.last4 }}">•••• •••• •••• {{ card.last4 }}</span></span>
+  {% else %}<span class="digits num"><span aria-hidden="true">•••• •••• ••••</span> <span class="sr-only">Card ending in </span>{{ card.last4 }}</span>{% endif %}
+  <span class="bank-card-foot">
+    <span class="holder"><small>Card holder</small>{{ card.name }}</span>
+    <span class="num"><small>Expires</small>{{ card.month|stringformat:"02d" }}/{{ card.year|stringformat:"02d" }}</span>
+    {% include "partials/network.html" with type=card.card_type %}
+  </span>
+  {% if not card.card_status %}<span class="bank-card-lock">{% include "icons/lock.svg" %}Blocked</span>{% endif %}
+</span>

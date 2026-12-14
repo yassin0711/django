@@ -16,18 +16,18 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from django.conf import settings
-from django.conf.urls.static import static
 
-from core import views
+from account import views as account_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path("", include("core.urls")),
     path("user/", include("user_auths.urls")),
     path("account/", include("account.urls")),
+    # Uploaded files are identity documents: never serve them without this check.
+    path("media/<path:path>", account_views.media, name="media"),
 ]
 
-if settings.DEBUG is True:
-    urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+handler403 = "core.views.forbidden"
+handler404 = "core.views.not_found"
+handler500 = "core.views.server_error"

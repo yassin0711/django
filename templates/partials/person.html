@@ -1,0 +1,8 @@
+{% load kalesny %}<div class="person">
+  {% avatar person.user %}
+  <div>
+    <b>{{ person.user|display_name }}</b>
+    <span class="muted small num">{{ person.account_number|spaced }}</span>
+  </div>
+  {% if change_url %}<a href="{{ change_url }}">Change</a>{% endif %}
+</div>

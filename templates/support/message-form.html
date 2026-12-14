@@ -1,0 +1,13 @@
+{% extends "partials/dashboard-base.html" %}
+{% block title %}{% if message %}Edit message{% else %}New message{% endif %}{% endblock %}
+{% block main_class %}main--narrow{% endblock %}
+{% block content %}
+<a class="back" href="{% url "core:support" %}">{% include "icons/arrow-left.svg" %}My messages</a>
+<div class="page-head"><div><h1>{% if message %}Edit my message{% else %}Write to us{% endif %}</h1><p class="muted">We answer to {{ request.user.email }}. Never send your PIN, your password or a real card number.</p></div></div>
+<form class="panel form" method="POST">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% include "partials/field.html" with field=form.message %}
+  <div class="actions"><button type="submit" class="btn">{% if message %}Save changes{% else %}Send message{% endif %}</button><a class="btn btn--quiet" href="{% url "core:support" %}">Cancel</a></div>
+</form>
+{% endblock %}

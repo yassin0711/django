@@ -1,0 +1,55 @@
+{% extends "admin/base_site.html" %}
+{% load i18n jazzmin kalesny log %}
+{% block bodyclass %}{{ block.super }} dashboard{% endblock %}
+{% block content_title %}Dashboard{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block content %}
+{% admin_overview user as figures %}
+{% get_side_menu using="app_list" as dashboard_list %}
+{% if figures %}
+<div class="col-12">
+  <ul class="kp-figures">
+    {% for figure in figures %}
+    <li><a href="{{ figure.url }}"><i class="fas {{ figure.icon }}" aria-hidden="true"></i><strong>{{ figure.value }}</strong><span>{{ figure.label }}</span></a></li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+<div class="col-12 col-xl-8">
+  <div class="kp-apps">
+    {% for app in dashboard_list %}
+    <section class="card">
+      <div class="card-header"><h2>{{ app.name }}</h2></div>
+      <ul class="kp-models">
+        {% for model in app.models %}
+        <li>
+          <i class="{{ model.icon }}" aria-hidden="true"></i>
+          {% if model.url %}<a href="{{ model.url }}">{{ model.name }}</a>{% else %}<span>{{ model.name }}</span>{% endif %}
+          {% if model.add_url %}<a class="btn btn-sm btn-outline-primary" href="{{ model.add_url }}">{% trans "Add" %}<span class="visually-hidden"> {{ model.name }}</span></a>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endfor %}
+  </div>
+</div>
+<div class="col-12 col-xl-4">
+  <section class="card">
+    <div class="card-header"><h2>{% trans "Recent actions" %}</h2></div>
+    {% get_admin_log 8 as admin_log for_user user %}
+    {% if admin_log %}
+    <ul class="kp-log">
+      {% for entry in admin_log %}
+      <li>
+        <i class="fas {% if entry.is_addition %}fa-plus{% elif entry.is_deletion %}fa-trash{% else %}fa-pen{% endif %}" aria-hidden="true"></i>
+        <div>
+          {% if entry.is_deletion or not entry.get_admin_url %}{{ entry.object_repr }}{% else %}<a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>{% endif %}
+          <small>{% if entry.is_addition %}Added{% elif entry.is_deletion %}Deleted{% else %}Changed{% endif %}, {{ entry.action_time|timesince }} ago</small>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="kp-none">Nothing yet. What you add, change or delete here will be listed.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

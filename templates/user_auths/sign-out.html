@@ -1,0 +1,9 @@
+{% extends "partials/base.html" %}
+{% block title %}Sign out{% endblock %}
+{% block content %}
+<div class="oops">
+  <span class="arch" aria-hidden="true">{% include "icons/box-arrow-right.svg" %}</span>
+  <h1>Sign out of Kalesny Pay?</h1>
+  <form class="actions" method="POST">{% csrf_token %}<button type="submit" class="btn">Sign out</button><a class="btn btn--quiet" href="{% url "account:dashboard" %}">Stay signed in</a></form>
+</div>
+{% endblock %}

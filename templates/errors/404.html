@@ -1,0 +1,10 @@
+{% extends "partials/base.html" %}
+{% block title %}This page does not exist{% endblock %}
+{% block content %}
+<div class="oops">
+  <span class="arch" aria-hidden="true">{% include "icons/search.svg" %}</span>
+  <h1>This page does not exist</h1>
+  <p class="muted">The address may be wrong, or the page was removed.</p>
+  <div class="actions center"><a class="btn" href="{% url "core:index" %}">Go to the home page</a><a class="btn btn--quiet" href="{% url "core:help" %}">Help</a></div>
+</div>
+{% endblock %}

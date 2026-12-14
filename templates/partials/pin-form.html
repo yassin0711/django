@@ -1,0 +1,12 @@
+<form class="form" method="POST" action="{{ action }}">
+  {% csrf_token %}
+  <div class="field">
+    <label for="pin">Your 4-digit transfer PIN</label>
+    <input class="pin" id="pin" name="pin-number" type="password" inputmode="numeric" pattern="[0-9]{4}" title="4 digits" minlength="4" maxlength="4" autocomplete="off" required autofocus aria-describedby="pin-hint">
+    <p class="hint" id="pin-hint">We emailed it to {{ request.user.email }}. Forgot it? <a href="{% url "account:account" %}#pin">Get a new PIN</a></p>
+  </div>
+  <div class="actions">
+    <button type="submit" class="btn">{% include "icons/lock.svg" %}{{ submit }}</button>
+    <a class="btn btn--quiet" href="{{ back_url }}">{{ back_label|default:"Back" }}</a>
+  </div>
+</form>

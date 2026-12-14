@@ -1,100 +1,28 @@
 {% extends "partials/dashboard-base.html" %}
-{% load static %}
-{% load humanize %}
-{% load custom_filters %}
-    {% block content %}
-
-    <section class="dashboard-section body-collapse">
-        <div class="overlay pt-120">
-            <div class="container-fruid">
-                <div class="row">
-                    <div class="col-xl-11 col-lg-11">
-                        <div class="section-content">
-                            <div class="transactions-popup">
-                                <div class="container-fruid">
-                                    <div class="row">
-                                        <div class="col-lg-12">
-                                            <div>
-                                                <div class="modal-dialog modal-dialog-centered">
-                                                    <div class="modal-content">
-                                                        <div class="modal-header justify-content-between">
-                                                            <h5>Transaction Details</h5>
-                                                            <a href="{% url "account:dashboard" %}">
-                                                                <img src="{% static 'assets1/images/bootstrap-icons-1.8.2/arrow-left-circle.svg' %}" alt="Currency Exchange Icon">
-                                                            </a>
-                                                        </div>
-                                                        <div class="main-content">
-                                                            <div class="row">
-                                                                <div class="col-sm-5 text-center">
-                                                                    <div class="icon-area">
-                                                                    </div>
-                                                                    <div class="text-area">
-                                                                        <h5><b>{{transaction.amount|intcomma}}</b></h5>
-                                                                        <p>{{transaction.date|date:"M d, Y"}}</p>
-                                                                        {% if transaction.status == "completed" %}
-                                                                        <p class="text-success">{{transaction.status|title}}</p>
-                                                                        {% elif transaction.status == "processing" %}
-                                                                        <p class="text-warning">{{transaction.status|title}}</p>
-                                                                        {% elif transaction.status == "pending" %}
-                                                                        <p class="text-warning">{{transaction.status|title}}</p>
-                                                                        {% elif transaction.status == "failed" %}
-                                                                        <p class="text-danger">{{transaction.status|title}}</p>
-                                                                        {% endif %}                                              
-                                                                    </div>
-                                                                </div>
-                                                                <div class="col-sm-7">
-                                                                    <div class="right-area">
-                                                                        <h6>Transaction Details</h6>
-                                                                        <ul class="payment-details">
-                                                                            <li>
-                                                                                <span>Payment Amount</span>
-                                                                                <span>{{transaction.amount|intcomma}} PHP</span>
-                                                                            </li>
-                                                                            <li>
-                                                                                <span>Fee</span>
-                                                                                <span>Free PHP</span>
-                                                                            </li>
-                                                                            <li>
-                                                                                <span>Total Amount</span>
-                                                                                <span> {{transaction.amount|intcomma}} PHP </span>
-                                                                            </li>
-                                                                        </ul>
-                                                                        <ul class="payment-info">
-                                                                            <li>
-                                                                                <p>Payment From</p>
-                                                                                <span class="mdr">{{transaction.sender.kyc.full_name}}</span>
-                                                                            </li>
-                                                                            <li>
-                                                                                <p>Payment To</p>
-                                                                                <span class="mdr">{{transaction.recipient.kyc.full_name}}</span>
-                                                                            </li>
-                                                                            <li>
-                                                                                <p>Payment Description</p>
-                                                                                <span class="mdr">{{transaction.payment_description}}</span>
-                                                                            </li>
-                                                                            <li>
-                                                                                <p>Transaction ID:</p>
-                                                                                <span class="mdr">{{transaction.transaction_id}}</span>
-                                                                            </li>
-                                                                        </ul>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                </div>
-            </div>
-        </div>
-    </section>
-
-    {% endblock content %}
-
+{% load kalesny %}
+{% block title %}Transaction{% endblock %}
+{% block main_class %}main--narrow{% endblock %}
+{% block content %}
+{% describe transaction request.user as view %}
+<a class="back" href="{% url "core:transactions" %}">{% include "icons/arrow-left.svg" %}All activity</a>
+<div class="page-head"><h1>{{ view.label }}</h1><span class="badge badge--{{ view.tone }}">{{ view.status }}</span></div>
+<div class="panel stack">
+  <p class="headline-amount num">{% if view.moved %}{% if view.outgoing %}−{% else %}+{% endif %}{% endif %}{{ transaction.amount|money }}</p>
+  <dl class="details">
+    {% if not view.is_deposit %}
+    <div><dt>From</dt><dd>{% if transaction.transaction_type == "request" %}{{ transaction.recipient|display_name }}{% else %}{{ transaction.sender|display_name }}{% endif %}</dd></div>
+    <div><dt>To</dt><dd>{% if transaction.transaction_type == "request" %}{{ transaction.sender|display_name }}{% else %}{{ transaction.recipient|display_name }}{% endif %}</dd></div>
+    <div><dt>For</dt><dd>{{ transaction.payment_description|default:"Not specified" }}</dd></div>
+    <div><dt>Fee</dt><dd>Free</dd></div>
+    {% endif %}
+    <div><dt>Created</dt><dd>{{ transaction.date|date:"j F Y, H:i" }}</dd></div>
+    {% if view.moved and transaction.updated %}<div><dt>Paid</dt><dd>{{ transaction.updated|date:"j F Y, H:i" }}</dd></div>{% endif %}
+    <div><dt>Reference</dt><dd>{{ transaction.transaction_id }}</dd></div>
+  </dl>
+  <div class="actions">
+    {% if view.action %}<a class="btn" href="{{ view.action.url }}">{{ view.action.label }}</a>{% endif %}
+    {% if view.refusal %}<form method="POST" action="{{ view.refusal.url }}">{% csrf_token %}<button type="submit" class="btn btn--quiet">{{ view.refusal.label }}</button></form>{% endif %}
+    {% if view.moved %}<button type="button" class="btn btn--quiet" data-print>{% include "icons/printer.svg" %}Print receipt</button>{% endif %}
+  </div>
+</div>
+{% endblock %}

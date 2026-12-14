@@ -1,0 +1,10 @@
+{% extends "partials/base.html" %}
+{% block title %}Something went wrong on our side{% endblock %}
+{% block content %}
+<div class="oops">
+  <span class="arch" aria-hidden="true">{% include "icons/exclamation-triangle.svg" %}</span>
+  <h1>Something went wrong on our side</h1>
+  <p class="muted">No payment is ever half done: it either went through or did not happen. Check your activity before you try again.</p>
+  <div class="actions center"><a class="btn" href="{% url "core:index" %}">Go to the home page</a><a class="btn btn--quiet" href="{% url "core:help" %}">Help</a></div>
+</div>
+{% endblock %}

@@ -1,0 +1,5 @@
+<ol class="steps" aria-label="Progress">
+  <li {% if step == 1 %}aria-current="step"{% else %}class="done"{% endif %}>Person</li>
+  <li {% if step == 2 %}aria-current="step"{% elif step > 2 %}class="done"{% endif %}>Amount</li>
+  <li {% if step == 3 %}aria-current="step"{% endif %}>Confirm</li>
+</ol>

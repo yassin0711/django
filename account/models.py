@@ -38,10 +38,13 @@ def user_directory_path(instance, filename):
 class Account(models.Model):
     id = models.UUIDField(primary_key=True, unique=True, default=uuid.uuid4, editable=False)
     user = models.OneToOneField(CustomUser, on_delete=models.CASCADE) 
-    account_balance = models.DecimalField(max_digits=12, decimal_places=2, default=0.00) #123 345 789 102
+    account_balance = models.DecimalField(max_digits=13, decimal_places=3, default=0.00) #123 345 789 102
     account_number = ShortUUIDField(unique=True, length=10, max_length=25, prefix="217", alphabet="1234567890") #2175893745
     account_id = ShortUUIDField(unique=True, length=7, max_length=25, prefix="DEX", alphabet="1234567890") #DEX7386
-    pin_number = ShortUUIDField(unique=True, length=4, max_length=7, alphabet="1234567890") # e.g., 9376 
+    # See account/pins.py. The PIN itself is never stored.
+    pin_hash = models.CharField(max_length=128, blank=True, default="", editable=False)
+    failed_pin_attempts = models.PositiveSmallIntegerField(default=0, editable=False)
+    pin_sent_at = models.DateTimeField(null=True, blank=True, editable=False)
     ref_code = ShortUUIDField(unique=True, length=10, max_length=20, alphabet="abcdefgh1234567890")
     account_status = models.CharField(max_length=100, choices=ACCOUNT_STATUS, default="inactive")
     date = models.DateTimeField(auto_now_add=True)      
@@ -79,6 +82,10 @@ class KYC(models.Model):
     fax = models.CharField(max_length=1000)
     date = models.DateTimeField(auto_now_add=True)
     
+    class Meta:
+        verbose_name = "identity form"
+        verbose_name_plural = "identity forms"
+
     def __str__(self):
         return f"{self.user}"
     
@@ -86,10 +93,6 @@ def create_account(sender, instance, created, **kwargs):
     if created: 
         Account.objects.create(user=instance)
         
-def save_account(sender, instance, **kwargs):
-    instance.account.save()
-    
 post_save.connect(create_account, sender=CustomUser)
-post_save.connect(save_account, sender=CustomUser)
 
 

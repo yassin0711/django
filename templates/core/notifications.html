@@ -1,0 +1,35 @@
+{% extends "partials/dashboard-base.html" %}
+{% load kalesny %}
+{% block title %}Notifications{% endblock %}
+{% block main_class %}main--narrow{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Notifications</h1>
+  <div class="actions">{% if customer.unread_notifications %}<form method="POST" action="{% url "core:notifications-read" %}">{% csrf_token %}<button type="submit" class="btn btn--small btn--quiet">{% include "icons/check2.svg" %}Mark all as read</button></form>{% endif %}
+  {% if page.object_list %}<button type="button" class="btn btn--small btn--quiet" data-dialog="delete-read">{% include "icons/trash3.svg" %}Delete read ones</button>{% endif %}</div>
+</div>
+<section class="panel">
+  {% if page.object_list %}
+  <ul class="rows">
+    {% for notification in page %}{% describe_notification notification as view %}
+    <li class="row{% if not notification.read %} row--unread{% endif %}">
+      <span class="avatar avatar--icon" aria-hidden="true">{% include view.icon %}</span>
+      <form class="row-main" method="POST" action="{% url "core:notification-open" notification.pk %}">
+        {% csrf_token %}
+        <button type="submit">{{ view.text }}</button>
+        <p class="small muted">{{ notification.date|date:"j M Y, H:i" }}</p>
+      </form>
+      <div class="row-tools">
+        {% if not notification.read %}<span class="dot"><span class="sr-only">Unread</span></span>{% endif %}
+        <form method="POST" action="{% url "core:notification-delete" notification.pk %}">{% csrf_token %}<button type="submit" class="icon-btn icon-btn--danger" aria-label="Delete: {{ view.text }}">{% include "icons/trash3.svg" %}</button></form>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% include "partials/pager.html" %}
+  {% else %}
+  {% include "partials/empty.html" with icon="icons/bell.svg" text="All quiet. We will tell you here when you receive money or a request." %}
+  {% endif %}
+</section>
+{% url "core:notifications-delete-read" as delete_url %}
+{% include "partials/delete-dialog.html" with key="read" question="Delete your read notifications?" text="Your payments and requests stay in your activity." url=delete_url action="Delete" %}
+{% endblock %}

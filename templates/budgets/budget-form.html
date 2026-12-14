@@ -1,0 +1,13 @@
+{% extends "partials/dashboard-base.html" %}
+{% block title %}{% if budget %}Edit budget{% else %}New budget{% endif %}{% endblock %}
+{% block main_class %}main--narrow{% endblock %}
+{% block content %}
+<a class="back" href="{% url "core:budgets" %}">{% include "icons/arrow-left.svg" %}Budgets</a>
+<div class="page-head"><h1>{% if budget %}{{ budget.get_category_display }}{% else %}Create a budget{% endif %}</h1></div>
+<form class="panel form" method="POST">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for field in form %}{% include "partials/field.html" %}{% endfor %}
+  <div class="actions"><button type="submit" class="btn">{% if budget %}Save changes{% else %}Create budget{% endif %}</button><a class="btn btn--quiet" href="{% url "core:budgets" %}">Cancel</a></div>
+</form>
+{% endblock %}

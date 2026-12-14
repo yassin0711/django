@@ -1,0 +1,36 @@
+{% extends "partials/dashboard-base.html" %}
+{% block title %}My messages{% endblock %}
+{% block main_class %}main--narrow{% endblock %}
+{% block content %}
+{% url "core:new-support" as new_url %}
+<div class="page-head"><div><h1>My messages</h1><p class="muted">What you wrote to our team. We answer by email.</p></div>{% if page.object_list %}<a class="btn" href="{{ new_url }}">{% include "icons/plus-lg.svg" %}New message</a>{% endif %}</div>
+<section class="panel">
+  {% if page.object_list %}
+  <ul class="rows">
+    {% for sent in page %}
+    <li class="row">
+      <span class="avatar avatar--icon" aria-hidden="true">{% include "icons/envelope-paper.svg" %}</span>
+      <div class="row-main">
+        <p class="small muted">{{ sent.date|date:"j M Y, H:i" }}</p>
+        <div class="message-text">{{ sent.message|linebreaksbr }}</div>
+      </div>
+      <div class="row-end">{% if sent.handled %}<span class="badge badge--good">Handled</span>{% else %}<span class="badge badge--warn">Waiting</span>{% endif %}</div>
+      {% if not sent.handled %}
+      <div class="row-actions">
+        <a class="btn btn--small btn--quiet" href="{% url "core:edit-support" sent.pk %}">{% include "icons/pencil.svg" %}Edit</a>
+        <button type="button" class="btn btn--small btn--danger" data-dialog="delete-{{ sent.pk }}">{% include "icons/trash3.svg" %}Delete</button>
+      </div>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% include "partials/pager.html" %}
+  {% else %}
+  {% include "partials/empty.html" with icon="icons/envelope-paper.svg" text="A question or a problem? Write to us, and follow your messages here." url=new_url action="Write a message" %}
+  {% endif %}
+</section>
+{% for sent in page %}{% if not sent.handled %}
+{% url "core:delete-support" sent.pk as delete_url %}
+{% include "partials/delete-dialog.html" with key=sent.pk question="Delete this message?" text="Our team will not see it any more. This cannot be undone." url=delete_url action="Delete" %}
+{% endif %}{% endfor %}
+{% endblock %}

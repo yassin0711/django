@@ -1,0 +1,27 @@
+{% extends "partials/dashboard-base.html" %}
+{% load kalesny %}
+{% block title %}Cards{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>My cards</h1><p class="muted">Virtual cards for demonstration. Their numbers are fictional.</p></div>{% if cards and can_add %}<a class="btn" href="{% url "core:new-card" %}">{% include "icons/plus-lg.svg" %}New card</a>{% endif %}</div>
+{% if cards %}
+<div class="stack" style="gap:32px">
+  <ul class="card-list">
+    {% for card in cards %}
+    <li>
+      <a class="card-link" href="{% url "core:card-details" card.card_id %}">{% include "partials/bank-card.html" %}</a>
+      <div class="card-caption"><b class="num">{{ card.amount|money }}</b>{% if not card.card_status %}<span class="badge badge--bad">Blocked</span>{% elif card.is_expired %}<span class="badge badge--bad">Expired</span>{% else %}<span class="badge badge--good">Active</span>{% endif %}</div>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if not can_add %}<p class="muted">You have {{ max_cards }} cards, the maximum. Remove one to create another.</p>{% endif %}
+  <section class="panel">
+    <div class="panel-head"><h2>Latest card operations</h2>{% if operations %}<a href="{% url "core:transactions" %}?show=cards">See all</a>{% endif %}</div>
+    {% if operations %}<ul class="rows">{% for operation in operations %}{% include "partials/operation-row.html" with show_date=True %}{% endfor %}</ul>
+    {% else %}{% include "partials/empty.html" with icon="icons/shop.svg" text="No operation yet. Open a card, add money to it and try a payment." %}{% endif %}
+  </section>
+</div>
+{% else %}
+{% url "core:new-card" as new_card_url %}
+<section class="panel">{% include "partials/empty.html" with icon="icons/credit-card-2-front.svg" text="Create a virtual card, choose its design, then try payments in our fictional shops." url=new_card_url action="Create my first card" %}</section>
+{% endif %}
+{% endblock %}

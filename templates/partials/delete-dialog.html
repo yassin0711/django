@@ -1,0 +1,8 @@
+<dialog id="delete-{{ key }}" aria-labelledby="delete-{{ key }}-title">
+  <div class="dialog-head"><h2 id="delete-{{ key }}-title">{{ question }}</h2><button type="button" class="icon-btn" data-close aria-label="Close">{% include "icons/x-lg.svg" %}</button></div>
+  <form class="form" method="POST" action="{{ url }}">
+    {% csrf_token %}
+    <p>{% if subject %}<b>{{ subject }}</b> {% endif %}{{ text }}</p>
+    <div class="actions"><button type="submit" class="btn btn--danger">{{ action }}</button><button type="button" class="btn btn--quiet" data-close>Keep it</button></div>
+  </form>
+</dialog>

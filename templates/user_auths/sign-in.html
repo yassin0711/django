@@ -1,64 +1,33 @@
-{% extends "partials/base.html" %} {% load static %} {% block content %}
-<!-- Login Reg start -->
-<section class="login-reg">
-  <div class="overlay pt-120">
-    <div class="container">
-      <div class="row align-items-center justify-content-center">
-        <div class="col-xl-6 order-xl-0 order-1">
-          <div class="sec-img d-rtl">
-            <img
-              src="{% static 'assets/images/signin-reg-bg.png' %}"
-              class="max-un user-reg-img"
-              alt="image"
-            />
-          </div>
+{% extends "partials/base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block footer %}{% endblock %}
+{% block content %}
+<section class="auth">
+  <div class="auth-side" aria-hidden="true">{% include "partials/sample-card.html" with design="sea" title="Vacances" holder="AMIRA BEN SALAH" network="visa" %}<p>Your dinars, behind your own door.</p></div>
+  <div class="auth-form">
+    <div>
+      {% include "partials/messages.html" %}
+      <h1>Sign in to Kalesny Pay</h1>
+      {% if resend_token %}
+      <form class="notice notice--warning" method="POST" action="{% url "user_auths:resend-verification" %}">
+        {% csrf_token %}<input type="hidden" name="token" value="{{ resend_token }}">
+        <span>Confirm your email address first, with the link we sent you. <button type="submit" class="link-btn" style="color:inherit;font-weight:600">Send me a new link</button></span>
+      </form>
+      {% endif %}
+      <form class="form" method="POST">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        {% include "partials/field.html" with field=form.email %}
+        {% include "partials/field.html" with field=form.password peek=True %}
+        <div class="row-links" style="justify-content:space-between">
+          <label class="check">{{ form.remember }}{{ form.remember.label }}</label>
+          <a href="{% url "user_auths:password-reset" %}">Forgot your password?</a>
         </div>
-        <div class="col-xl-5">
-          <div class="section-text text-center">
-            <h5 class="sub-title">Welcome to KCoin</h5>
-            <h2 class="title">Sign in now</h2>
-            <p class="dont-acc">
-              Don't have an account yet? <a href="{% url "user_auths:sign-up" %}">Sign Up</a>
-            </p>
-            {% comment %} <div class="reg-google">
-              <a href="javascript:void(0)"
-                ><i class="fab fa-google"></i>Sign up with Google</a
-              >
-            </div>
-            <span class="or">Or Continue With</span> {% endcomment %}
-          </div>
-
-          {% comment %} {% if messages %}
-            {% for message in messages %}
-            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-              {{ message }}
-              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-            {% endfor %}
-          {% endif %} {% endcomment %}
-
-          <form method="POST">
-            {% csrf_token %}
-            <div class="row">
-              <div class="col-12">
-                <div class="single-input">
-                  <label for="">Email</label>
-                  <input type="text" required name="email" id="logemail" placeholder="Enter your Email">
-                </div>
-                <div class="single-input">
-                  <label for="">Password</label>
-                    <input type="password" required name="password" id="logemail" placeholder="Enter your Password">
-                </div>
-                <br>
-                <button class="cmn-btn w-100">Login</button>
-              </div>
-            </div>
-          </form>
-        </div>
-      </div>
+        <button type="submit" class="btn btn--wide">Sign in</button>
+      </form>
+      <p>No account yet? <a href="{% url "user_auths:sign-up" %}">Sign up</a></p>
     </div>
   </div>
 </section>
-<!-- Login Reg end -->
-
-{% endblock content %}
+{% endblock %}
